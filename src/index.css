@@ -132,6 +132,16 @@
     -10px 10px #f7d8ba;
 }
 
+.pixel-cursor-trail {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .pixel-wallpaper > .welcome-window {
   position: relative;
   z-index: 1;

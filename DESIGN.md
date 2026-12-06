@@ -123,6 +123,12 @@ The display face gives headings and controls a compact, soft-pixel voice. Nunito
 
 **The Two-Voice Rule.** Pixelify Sans is for display, titles, labels, and calls to action; Nunito Sans is for continuous reading and factual sentences.
 
+## Interaction & Motion
+
+The welcome name's visual letters respond individually to fine-pointer hover and keyboard focus with a slight in-place scale and signal-red color, using stepped transitions. The heading remains one accessible name. Buttons, chips, and compact labels use color-only feedback. Hover is never required to discover information, and reduced-motion settings remove movement and transitions.
+
+**The Cursor-Spark Rule.** In interactive view only, a fine-hover mouse may leave a brief, capped trail of small peach, signal-red, and ivory pixels. Never show it for touch, reduced motion, or plain view.
+
 ## Layout
 
 The desktop is a full-viewport field. On each scrolling main section, the masthead is positioned at the top of that section with `position: absolute`: 16px from the horizontal edges and 16px from the top, expanding to 32px horizontally and 24px from the top at desktop widths. It is not `position: fixed`. The welcome window is centered in the remaining space. Desktop content uses a 768px maximum for the welcome window; the desktop placeholder uses a 672px maximum and its body height is `min(60svh, 30rem)`. Plain mode is its own full-height ivory view with a 768px reading column.

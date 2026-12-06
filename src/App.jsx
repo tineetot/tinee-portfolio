@@ -98,6 +98,139 @@ function ViewMasthead({ isPlain = false, onSwitch }) {
   )
 }
 
+function PixelCursorTrail() {
+  const canvasRef = useRef(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const context = canvas?.getContext('2d')
+    if (!canvas || !context) return
+
+    const pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const colors = ['#f2bb68', '#f25563', '#fff8e9']
+    const maxParticles = 32
+    const lifetime = 480
+    const particles = []
+    let enabled = false
+    let frameId = null
+    let pixelRatio = 1
+
+    function resizeCanvas() {
+      pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = Math.round(window.innerWidth * pixelRatio)
+      canvas.height = Math.round(window.innerHeight * pixelRatio)
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+    }
+
+    function clearParticle(particle) {
+      if (!particle.wasPainted) return
+      context.clearRect(
+        particle.x - 1,
+        particle.y - 1,
+        particle.size + 2,
+        particle.size + 2,
+      )
+      particle.wasPainted = false
+    }
+
+    function drawFrame(timestamp) {
+      frameId = null
+      if (!enabled) return
+
+      particles.forEach(clearParticle)
+      for (let index = particles.length - 1; index >= 0; index -= 1) {
+        const particle = particles[index]
+        const progress = (timestamp - particle.createdAt) / lifetime
+
+        if (progress >= 1) {
+          particles.splice(index, 1)
+          continue
+        }
+
+        context.globalAlpha = 1 - Math.floor(progress * 4) / 4
+        context.fillStyle = particle.color
+        context.fillRect(particle.x, particle.y, particle.size, particle.size)
+        particle.wasPainted = true
+      }
+      context.globalAlpha = 1
+
+      if (particles.length > 0) {
+        frameId = window.requestAnimationFrame(drawFrame)
+      }
+    }
+
+    function handlePointerMove(event) {
+      if (!enabled || event.pointerType !== 'mouse') return
+
+      for (let index = 0; index < 2; index += 1) {
+        if (particles.length >= maxParticles) {
+          clearParticle(particles.shift())
+        }
+        particles.push({
+          x: event.clientX + (Math.random() - 0.5) * 12,
+          y: event.clientY + (Math.random() - 0.5) * 12,
+          size: 2 + Math.floor(Math.random() * 2),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          createdAt: performance.now(),
+        })
+      }
+
+      if (frameId === null) {
+        frameId = window.requestAnimationFrame(drawFrame)
+      }
+    }
+
+    function enableTrail() {
+      if (enabled) return
+      enabled = true
+      resizeCanvas()
+      canvas.style.visibility = 'visible'
+      window.addEventListener('pointermove', handlePointerMove, { passive: true })
+      window.addEventListener('resize', resizeCanvas)
+    }
+
+    function disableTrail() {
+      if (!enabled) return
+      enabled = false
+      window.removeEventListener('pointermove', handlePointerMove)
+      window.removeEventListener('resize', resizeCanvas)
+      if (frameId !== null) window.cancelAnimationFrame(frameId)
+      frameId = null
+      particles.length = 0
+      context.clearRect(0, 0, window.innerWidth, window.innerHeight)
+      canvas.style.visibility = 'hidden'
+    }
+
+    function syncPreferences() {
+      if (pointerQuery.matches && !reducedMotionQuery.matches) {
+        enableTrail()
+      } else {
+        disableTrail()
+      }
+    }
+
+    pointerQuery.addEventListener('change', syncPreferences)
+    reducedMotionQuery.addEventListener('change', syncPreferences)
+    syncPreferences()
+
+    return () => {
+      disableTrail()
+      pointerQuery.removeEventListener('change', syncPreferences)
+      reducedMotionQuery.removeEventListener('change', syncPreferences)
+    }
+  }, [])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="pixel-cursor-trail"
+      aria-hidden="true"
+      tabIndex="-1"
+    />
+  )
+}
+
 function PlainView({ onSwitchToInteractive, plainTitleRef }) {
   return (
     <main
@@ -333,25 +466,28 @@ function App() {
   }
 
   return (
-    isPlain ? (
-      <PlainView
-        onSwitchToInteractive={switchToInteractive}
-        plainTitleRef={plainTitleRef}
-      />
-    ) : isStarted ? (
-      <DesktopPlaceholder
-        onReturn={returnToWelcome}
-        onSwitchToPlain={switchToPlain}
-        desktopRef={desktopRef}
-      />
-    ) : (
-      <BootScreen
-        onStart={startDesktop}
-        onSwitchToPlain={switchToPlain}
-        startButtonRef={startButtonRef}
-        welcomeTitleRef={welcomeTitleRef}
-      />
-    )
+    <>
+      {!isPlain && <PixelCursorTrail key={isStarted ? 'desktop' : 'boot'} />}
+      {isPlain ? (
+        <PlainView
+          onSwitchToInteractive={switchToInteractive}
+          plainTitleRef={plainTitleRef}
+        />
+      ) : isStarted ? (
+        <DesktopPlaceholder
+          onReturn={returnToWelcome}
+          onSwitchToPlain={switchToPlain}
+          desktopRef={desktopRef}
+        />
+      ) : (
+        <BootScreen
+          onStart={startDesktop}
+          onSwitchToPlain={switchToPlain}
+          startButtonRef={startButtonRef}
+          welcomeTitleRef={welcomeTitleRef}
+        />
+      )}
+    </>
   )
 }
 
