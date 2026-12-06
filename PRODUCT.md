@@ -47,12 +47,15 @@ No live demo links are available yet; confirmed projects currently run locally i
 
 ### Technology Stack
 
-Confirmed by Tine. Use names only; do not claim skill levels.
+Confirmed by Tine. This list is authoritative: use these names exactly, do not add or drop technologies, and do not claim skill levels. If a technology seems missing, ask Tine instead of assuming.
 
 - Languages: Java, Python, JavaScript, TypeScript, SQL
-- Web: HTML, CSS, React, Vite, Tailwind CSS, Firebase
+- Web: HTML, CSS, Tailwind CSS, React, Vite, Firebase
 - Libraries: NumPy
 - Tools: Git, GitHub, VS Code, Figma, Android Studio, Google Colab, Draw.io
+- Production: OBS Studio, Streamlabs, Canva, CapCut, Google Workspace
+
+Boot screen quick signals, in this order: JavaScript, TypeScript, Java, Python, SQL, React, Tailwind CSS, Firebase. Plain view shows the full list, grouped.
 
 ### Education and Learning
 
