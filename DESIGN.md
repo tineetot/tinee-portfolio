@@ -94,6 +94,9 @@ The palette is cherry-red, cream, burgundy, and warm white, with ochre and signa
 - **Signal Red**: Small window-tray indicator (`signal-red`).
 - **Amber Signal**: Small warning-like window-tray indicator (`peach`).
 
+### Interactive Pixel Sky
+The interactive wallpaper uses the bundled `src/assets/sky/sky-red.jpg` pixel-art image (785 × 442). `PixelSky` renders it full-bleed with `cover`, pixelated resampling, and a 65% vertical position to keep the lumpy horizon in view. It appears behind the welcome and desktop content only, with no opacity, no pointer input, and hidden from assistive technology. Plain view remains ivory; the cursor-spark canvas stays above the sky.
+
 ### Tertiary
 - **Caret Coral**: The empty-desktop blinking cursor (`caret`).
 

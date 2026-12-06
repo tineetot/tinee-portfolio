@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
+import skyImage from './assets/sky/sky-red.jpg'
 
 const technologyNames = {
   javaScript: 'JavaScript',
@@ -108,7 +109,7 @@ function PixelCursorTrail() {
 
     const pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)')
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const colors = ['#f2bb68', '#f25563', '#fff8e9']
+    const colors = ['#702233', '#f2bb68', '#f25563', '#fff8e9']
     const maxParticles = 32
     const lifetime = 480
     const particles = []
@@ -291,6 +292,16 @@ function WindowBar({ title }) {
   )
 }
 
+function PixelSky() {
+  return (
+    <div
+      className="pixel-sky"
+      style={{ backgroundImage: `url("${skyImage}")` }}
+      aria-hidden="true"
+    />
+  )
+}
+
 function BootScreen({
   onStart,
   onSwitchToPlain,
@@ -299,6 +310,7 @@ function BootScreen({
 }) {
   return (
     <main className="boot-screen pixel-wallpaper relative flex min-h-svh items-center justify-center px-4 pb-10 pt-20 sm:px-8 sm:pb-14">
+      <PixelSky />
       <ViewMasthead onSwitch={onSwitchToPlain} />
 
       <section
@@ -388,6 +400,7 @@ function DesktopPlaceholder({ onReturn, onSwitchToPlain, desktopRef }) {
       aria-labelledby="desktop-title"
       className="pixel-wallpaper relative flex min-h-svh items-center justify-center px-4 pb-10 pt-20 text-white sm:px-8 sm:pb-14"
     >
+      <PixelSky />
       <ViewMasthead onSwitch={onSwitchToPlain} />
 
       <section className="welcome-window w-full max-w-2xl border-2 border-white bg-[#fff8e9] text-[#352025]">
