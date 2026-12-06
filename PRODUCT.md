@@ -53,7 +53,6 @@ Confirmed by Tine. This list is authoritative: use these names exactly, do not a
 - Web: HTML, CSS, Tailwind CSS, React, Vite, Firebase
 - Libraries: NumPy
 - Tools: Git, GitHub, VS Code, Figma, Android Studio, Google Colab, Draw.io
-- Production: OBS Studio, Streamlabs, Canva, CapCut, Google Workspace
 
 Boot screen quick signals, in this order: JavaScript, TypeScript, Java, Python, SQL, React, Tailwind CSS, Firebase. Plain view shows the full list, grouped.
 
@@ -68,7 +67,7 @@ Boot screen quick signals, in this order: JavaScript, TypeScript, Java, Python, 
 ### Community and Leadership
 
 - Junior Philippine Computer Society, NU MOA: Technical Operations Committee, including technical setup, OBS, scene transitions, audio and visual coordination, and troubleshooting.
-- The Hive Scholars' Crest: Director for Technical Production, including music, sound effects, and presentation transitions for events such as KAMUSTAHAN.
+- The Hive Scholar's Crest: Director for Technical Production, including music, sound effects, and presentation transitions for events such as KAMUSTAHAN.
 - Bags In The City Manila: Website Coordinator (internship), Jan 2025 to Jun 2025. Worked on improving the website's design, presentation, and overall user experience, and helped improve how products and brand information are presented to online visitors.
 - Bitget SEA: Community Builder, hosting and moderating events, Discord activities, and providing technical help.
 - Bitget: Content Creator for UEX Daily, creating key visuals, scripts, and captions about crypto and traditional markets for Southeast Asian audiences.
