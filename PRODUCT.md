@@ -45,6 +45,15 @@ The portfolio is evaluated on web-capable devices by recruiters, engineers, coll
 
 No live demo links are available yet; confirmed projects currently run locally in VS Code.
 
+### Technology Stack
+
+Confirmed by Tine. Use names only; do not claim skill levels.
+
+- Languages: Java, Python, JavaScript, TypeScript, SQL
+- Web: HTML, CSS, React, Vite, Tailwind CSS, Firebase
+- Libraries: NumPy
+- Tools: Git, GitHub, VS Code, Figma, Android Studio, Google Colab, Draw.io
+
 ### Education and Learning
 
 - 2nd-year BS Information Technology student, specializing in Mobile and Web Applications, at National University - Mall of Asia (NU MOA).
@@ -57,11 +66,13 @@ No live demo links are available yet; confirmed projects currently run locally i
 
 - Junior Philippine Computer Society, NU MOA: Technical Operations Committee, including technical setup, OBS, scene transitions, audio and visual coordination, and troubleshooting.
 - The Hive Scholars' Crest: Director for Technical Production, including music, sound effects, and presentation transitions for events such as KAMUSTAHAN.
+- Bags In The City Manila: Website Coordinator (internship), Jan 2025 to Jun 2025. Worked on improving the website's design, presentation, and overall user experience, and helped improve how products and brand information are presented to online visitors.
 - Bitget SEA: Community Builder, hosting and moderating events, Discord activities, and providing technical help.
 - Bitget: Content Creator for UEX Daily, creating key visuals, scripts, and captions about crypto and traditional markets for Southeast Asian audiences.
 - Salpakan.Games: Community Builder and Technical Event Support, representing the project at DOST ALT+TAB at SMX, helping visitors, and handling technical setups.
 - House of Vanguard: Member.
-- Girls Who Build PH: Community Member.
+- For Girls Who Build PH: Community Member/Volunteer.
+- START - DOST: Member / Technoscholar since Sep 2026, a nationwide community of DOST-SEI scholars focused on technology, collaboration, innovation, and knowledge sharing.
 
 ## Evidence on Hand
 
