@@ -17,3 +17,17 @@
 - **Scope:** Strong landing page and projects first. About, Experience, Communities, and Contact follow in separate passes.
 - **Boundaries:** No invented roles, metrics, awards, live demos, logos, testimonials, or contact details. No branded Nintendo, PlayStation, or Game Boy assets.
 - **Build approach:** Code-led implementation. The deck ran degraded, so no challenger catalog or visual quality boards were available.
+
+## Direction contract
+
+THESIS: The portfolio welcome behaves like a warm first boot: visitors learn Tine's identity and enter an intentionally empty desktop. It refuses a conventional portfolio hero or premature project grid.
+
+OWN-WORLD: Cherry red fills the screen behind a cream-and-white desktop window. Small pixel details, precise window chrome, and clear controls make it feel like a retro desktop rather than a branded console.
+
+STORY: Recruiters, engineers, and collaborators recognize Kristine Joice Borres (Tine), see her software and AI/ML focus, NU MOA, DOST-SEI scholarship, and verified technology signals, then choose Press Start or skip to plain view. Start opens an empty placeholder desktop.
+
+FIRST VIEWPORT: An edge-to-edge responsive desktop, with no device frame. Center one ivory welcome window with a compact title bar, Tine's name as the strongest element, role, school and scholarship details, compact technology signals, and a clear Press Start action. Keep Skip to plain view visible. On small screens, the window becomes full-width and single-column.
+
+FORM: Pinned whole, seed: none (pinned). The brief pins “A warm boot-style About Me screen” and “Cherry-red, cream, and white interfaces inspired by retro desktop systems, with soft pixel details and fixed-position windows.”
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

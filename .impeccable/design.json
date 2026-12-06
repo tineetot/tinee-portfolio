@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T13:12:02.275+08:00",
+  "title": "Design System: Pocket Desktop",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Pocket Cherry",
+        "canonical": "#b72d40",
+        "tonalRamp": ["#43131b", "#671d29", "#8a2736", "#a43142", "#b72d40", "#c84d5b", "#dd777f", "#f3afad"]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Boot Wine",
+        "canonical": "#8e2638",
+        "tonalRamp": ["#351019", "#591623", "#7a2031", "#8e2638", "#a04453", "#b9757f", "#d3aeb2", "#eddddd"]
+      },
+      "primary-deep": {
+        "role": "primary",
+        "displayName": "Pressed Oxblood",
+        "canonical": "#702233",
+        "tonalRamp": ["#2d0e17", "#4b1824", "#702233", "#853a48", "#9b5d66", "#b68a8f", "#d1b7b7", "#eee2df"]
+      },
+      "wallpaper": {
+        "role": "primary",
+        "displayName": "Wallpaper Cherry",
+        "canonical": "#c63346",
+        "tonalRamp": ["#451018", "#70202b", "#9b2636", "#c63346", "#d65a68", "#e38b90", "#efbcb7", "#f8ded8"]
+      },
+      "window-border": {
+        "role": "neutral",
+        "displayName": "Window Border",
+        "canonical": "#7d2838",
+        "tonalRamp": ["#311019", "#51202b", "#702836", "#7d2838", "#95505a", "#b17f86", "#cfb3b4", "#ebdedb"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Ivory Paper",
+        "canonical": "#fff8e9",
+        "tonalRamp": ["#cfc8ba", "#ded8cb", "#ebe5da", "#f4eddf", "#fff8e9", "#fffaf0", "#fffdf7", "#ffffff"]
+      },
+      "body-text": {
+        "role": "neutral",
+        "displayName": "Warm Body",
+        "canonical": "#352025",
+        "tonalRamp": ["#201218", "#352025", "#4c3034", "#685055", "#897778", "#ab9b98", "#cfc1bc", "#ede5df"]
+      },
+      "accent-text": {
+        "role": "neutral",
+        "displayName": "Burgundy Detail",
+        "canonical": "#672331",
+        "tonalRamp": ["#291017", "#47202a", "#672331", "#7e4652", "#986c75", "#b7989d", "#d3c1c1", "#ede3df"]
+      },
+      "titlebar": {
+        "role": "neutral",
+        "displayName": "Titlebar Cream",
+        "canonical": "#f7e8d2",
+        "tonalRamp": ["#bbb09f", "#cfc3b1", "#e1d3bd", "#f0e1ca", "#f7e8d2", "#f9edda", "#fcf5e9", "#fffdf8"]
+      },
+      "divider": {
+        "role": "neutral",
+        "displayName": "Hairline Taupe",
+        "canonical": "#cda7a0",
+        "tonalRamp": ["#604f4c", "#7c6863", "#997f78", "#b7928b", "#cda7a0", "#dabdb5", "#e8d4ce", "#f6ece7"]
+      },
+      "plain-divider": {
+        "role": "neutral",
+        "displayName": "Plain View Rule",
+        "canonical": "#d9b8ad",
+        "tonalRamp": ["#6c5d57", "#887269", "#a18b80", "#bda196", "#d9b8ad", "#e3cfc5", "#eee3dc", "#f8f3ef"]
+      },
+      "peach": {
+        "role": "secondary",
+        "displayName": "Amber Signal",
+        "canonical": "#f2bb68",
+        "tonalRamp": ["#6b4c24", "#90672f", "#b0803b", "#d29e4f", "#f2bb68", "#f4cb87", "#f7dda9", "#fbefd3"]
+      },
+      "signal-red": {
+        "role": "secondary",
+        "displayName": "Signal Red",
+        "canonical": "#f25563",
+        "tonalRamp": ["#651720", "#91232d", "#ba343f", "#d94855", "#f25563", "#f47c85", "#f7a9ad", "#fbd2d1"]
+      },
+      "caret": {
+        "role": "tertiary",
+        "displayName": "Caret Coral",
+        "canonical": "#d64050",
+        "tonalRamp": ["#54151c", "#791e28", "#a12a37", "#c23847", "#d64050", "#df6671", "#ea9298", "#f7c5c5"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Pixel Display",
+        "purpose": "Personal name, window headings, window titles, labels, and calls to action."
+      },
+      "body": {
+        "displayName": "Humanist Body",
+        "purpose": "Continuous reading, factual details, and navigation support."
+      },
+      "label": {
+        "displayName": "Compact Pixel Label",
+        "purpose": "Small section labels and desktop masthead text."
+      }
+    },
+    "shadows": [
+      {
+        "name": "window-lift",
+        "value": "0 18px 48px rgba(87, 21, 34, 0.27)",
+        "purpose": "Lift the ivory welcome window from the cherry wallpaper."
+      },
+      {
+        "name": "control-bevel",
+        "value": "inset 1px 1px rgba(255, 255, 255, 0.50), inset -2px -2px rgba(112, 34, 51, 0.31)",
+        "purpose": "Give primary controls a shallow tactile pixel edge."
+      },
+      {
+        "name": "control-press",
+        "value": "inset -1px -1px rgba(255, 255, 255, 0.50), inset 2px 2px rgba(112, 34, 51, 0.31)",
+        "purpose": "Reverse the bevel while a button is actively pressed."
+      }
+    ],
+    "motion": [
+      {
+        "name": "caret-blink",
+        "value": "1.15s steps(2, start)",
+        "purpose": "Blink the empty-desktop caret without continuous tweening."
+      },
+      {
+        "name": "color-transition",
+        "value": "transition-colors",
+        "purpose": "Change button, masthead, and skip-link colors on hover."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation: none; transition: none",
+        "purpose": "Disable caret and state motion when the user prefers reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "compact-height",
+        "value": "640px width and 700px height"
+      }
+    ],
+    "scrollbars": {
+      "width": "10px",
+      "firefoxWidth": "thin",
+      "track": {
+        "name": "titlebar",
+        "value": "#f7e8d2"
+      },
+      "thumb": {
+        "name": "primary-hover",
+        "rest": "#8e2638",
+        "hover": "#702233",
+        "border": "#f7e8d2",
+        "borderWidth": "2px"
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Square primary action for starting or returning in the desktop experience.",
+      "html": "<button class=\"ds-btn-primary\">Press Start</button>",
+      "css": ".ds-btn-primary { min-height: 48px; border: 2px solid #702233; background: #b72d40; color: #fff8e9; padding: 12px 28px; font-family: 'Pixelify Sans', sans-serif; font-size: 18px; box-shadow: inset 1px 1px rgba(255,255,255,0.50), inset -2px -2px rgba(112,34,51,0.31); transition: background-color 150ms; } .ds-btn-primary:hover { background: #8e2638; } .ds-btn-primary:focus-visible { outline: 2px solid #8e2638; outline-offset: 4px; } .ds-btn-primary:active { box-shadow: inset -1px -1px rgba(255,255,255,0.50), inset 2px 2px rgba(112,34,51,0.31); }"
+    },
+    {
+      "name": "Technology Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Static technology label used in the welcome and plain views.",
+      "html": "<span class=\"ds-chip\">React</span>",
+      "css": ".ds-chip { display: inline-block; border: 1px solid #b72d40; background: #fff8e9; color: #672331; padding: 6px 12px; font-family: 'Pixelify Sans', sans-serif; font-size: 14px; }"
+    },
+    {
+      "name": "Welcome Window",
+      "kind": "card",
+      "refersTo": "welcome-window",
+      "description": "Responsive ivory content window with square chrome and a window bar.",
+      "html": "<section class=\"ds-welcome-window\"><div class=\"ds-window-bar\"><span>WELCOME</span><span class=\"ds-window-lights\" aria-hidden=\"true\"><i></i><i></i><i></i></span></div><div class=\"ds-window-body\"><h1>Kristine Joice Borres</h1><p>Software and AI/ML engineering</p></div></section>",
+      "css": ".ds-welcome-window { width: min(100%, 768px); border: 2px solid #ffffff; background: #fff8e9; color: #352025; box-shadow: 0 18px 48px rgba(87,21,34,0.27); } .ds-window-bar { min-height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #7d2838; background: #f7e8d2; color: #672331; padding: 0 16px; font-family: 'Pixelify Sans', sans-serif; font-size: 14px; } .ds-window-lights { display: flex; gap: 6px; } .ds-window-lights i { width: 10px; height: 10px; border: 1px solid #8e2638; background: #f25563; } .ds-window-lights i:nth-child(2) { background: #f2bb68; } .ds-window-lights i:nth-child(3) { background: #fff8e9; } .ds-window-body { padding: 32px 40px; } .ds-window-body h1 { max-width: 18ch; margin: 0; color: #8e2638; font-family: 'Pixelify Sans', sans-serif; font-size: clamp(32px, 7vw, 61px); line-height: 1.08; letter-spacing: -0.035em; } .ds-window-body p { margin: 20px 0 0; font-size: 16px; line-height: 1.75; }"
+    },
+    {
+      "name": "Desktop Placeholder",
+      "kind": "card",
+      "refersTo": "welcome-window",
+      "description": "Square empty-desktop window with a status caret and return action.",
+      "html": "<section class=\"ds-placeholder\"><div class=\"ds-window-bar\"><span>DESKTOP</span><span class=\"ds-window-lights\" aria-hidden=\"true\"><i></i><i></i><i></i></span></div><div class=\"ds-placeholder-body\"><span class=\"ds-caret\" aria-hidden=\"true\"></span><h2>No windows open</h2><p>This desktop is an empty placeholder for now.</p><button class=\"ds-btn-primary\">Return to welcome</button></div></section>",
+      "css": ".ds-placeholder { width: min(100%, 672px); border: 2px solid #ffffff; background: #fff8e9; color: #352025; box-shadow: 0 18px 48px rgba(87,21,34,0.27); } .ds-window-bar { min-height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #7d2838; background: #f7e8d2; color: #672331; padding: 0 16px; font-family: 'Pixelify Sans', sans-serif; } .ds-window-lights { display: flex; gap: 6px; } .ds-window-lights i { width: 10px; height: 10px; border: 1px solid #8e2638; background: #f25563; } .ds-window-lights i:nth-child(2) { background: #f2bb68; } .ds-window-lights i:nth-child(3) { background: #fff8e9; } .ds-placeholder-body { min-height: min(60svh, 30rem); display: grid; place-content: center; justify-items: center; padding: 48px 40px; text-align: center; } .ds-caret { width: 8px; height: 32px; margin-bottom: 20px; background: #d64050; animation: ds-caret-blink 1.15s steps(2, start) infinite; } .ds-placeholder h2 { margin: 0; color: #8e2638; font-family: 'Pixelify Sans', sans-serif; font-size: 36px; } .ds-placeholder p { color: #672331; } @keyframes ds-caret-blink { to { visibility: hidden; } } .ds-btn-primary { min-height: 48px; border: 2px solid #702233; background: #b72d40; color: #fff8e9; padding: 12px 24px; font-family: 'Pixelify Sans', sans-serif; font-size: 18px; box-shadow: inset 1px 1px rgba(255,255,255,0.50), inset -2px -2px rgba(112,34,51,0.31); }"
+    },
+    {
+      "name": "Skip to Plain View",
+      "kind": "nav",
+      "refersTo": "button-primary-hover",
+      "description": "Compact masthead link to the fully readable plain view.",
+      "html": "<a class=\"ds-skip-link\" href=\"#plain-view\">Skip to plain view</a>",
+      "css": ".ds-skip-link { display: inline-block; border: 1px solid rgba(255,255,255,0.80); background: #8e2638; color: #ffffff; padding: 8px 12px; font-family: 'Nunito Sans', sans-serif; font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255,255,255,0.70); text-underline-offset: 4px; transition: background-color 150ms; } .ds-skip-link:hover { background: #762132; } .ds-skip-link:focus-visible { outline: 2px solid #ffffff; outline-offset: 4px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Warm Pocket Desktop",
+    "overview": "Pocket Desktop is a warm first-boot experience: a cherry-red field, a small ivory application window, and restrained retro controls. The system feels personal and intentional rather than nostalgic costume; the desktop motif is limited to window chrome, square pixel ornaments, compact type, and a clear plain-view alternative.\n\nThe interface has one strong visual anchor at a time. The welcome window dominates first view, while the top identity and skip control remain legible on the surrounding desktop. Density is generous enough for recruitment-scale reading, and the plain view is equally designed rather than treated as an error fallback.",
+    "keyCharacteristics": [
+      "Cherry red is the environmental field; ivory carries the main reading surface.",
+      "Pixel-display type marks identity and controls; rounded humanist text carries the body.",
+      "Borders and square controls create structure without decorative depth.",
+      "Responsive presentation preserves hierarchy instead of shrinking the desktop unchanged."
+    ],
+    "rules": [
+      {
+        "name": "The Window-Color Rule",
+        "body": "Red belongs in the field and controls; ivory owns reading surfaces. Do not invert an entire reading window to red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Voice Rule",
+        "body": "Pixelify Sans is for display, titles, labels, and calls to action; Nunito Sans is for continuous reading and factual sentences.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plain Alternative Rule",
+        "body": "Every interactive desktop state retains a visible, fully readable plain section beneath it; mobile does not hide this fallback.",
+        "section": "layout"
+      },
+      {
+        "name": "The Section-Masthead Rule",
+        "body": "Keep mastheads as absolute top-of-section landmarks, not fixed browser overlays. Each boot or desktop state owns its masthead within that scrolling main section.",
+        "section": "layout"
+      },
+      {
+        "name": "The Compact-Screen Rule",
+        "body": "Reduce boot padding and interior spacing only when both compact constraints are true: a maximum width of 640px and a maximum height of 700px.",
+        "section": "layout"
+      },
+      {
+        "name": "The Scrolling-Chrome Rule",
+        "body": "Use the cream titlebar color for the scrollbar track and the boot-wine color for the thumb; on hover, deepen the thumb to pressed oxblood. Keep the 10px WebKit dimensions, thin Firefox fallback, and a 2px cream thumb border.",
+        "section": "layout"
+      },
+      {
+        "name": "The Structural-Depth Rule",
+        "body": "Borders and tonal contrast establish hierarchy first; shadows appear only on the window and controls.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Square-Chrome Rule",
+        "body": "Preserve square containers and explicit hairline borders; do not introduce rounded cards or pill controls.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Start-Then-Fallback Rule",
+        "body": "Press Start may move into the desktop state, but plain view remains on the same page and is always available by link and normal scrolling.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the personal name as the strongest text in the welcome window.",
+      "Do use the ivory surface for long reading and factual information.",
+      "Do use 320px as the minimum viewport width and preserve 16px side gutters.",
+      "Do preserve keyboard focus, Enter/Space starting behavior, and `prefers-reduced-motion` treatment."
+    ],
+    "donts": [
+      "Don't replace the square window chrome with rounded cards or pills.",
+      "Don't use the cherry-red environment as the background for continuous body text.",
+      "Don't add decorative brand logos or console emblems that the implementation does not contain.",
+      "Don't introduce fabricated metrics, project claims, or contact details into the visual system or its copy."
+    ]
+  }
+}
