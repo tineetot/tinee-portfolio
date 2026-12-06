@@ -72,7 +72,7 @@ components:
 
 Pocket Desktop is a warm first-boot experience: a cherry-red field, a small ivory application window, and restrained retro controls. The system feels personal and intentional rather than nostalgic costume; the desktop motif is limited to window chrome, square pixel ornaments, compact type, and a clear plain-view alternative.
 
-The interface has one strong visual anchor at a time. The welcome window dominates first view, while the top identity and skip control remain legible on the surrounding desktop. Density is generous enough for recruitment-scale reading, and the plain view is equally designed rather than treated as an error fallback.
+The interface has one strong visual anchor at a time. The welcome window dominates first view, while the top identity and view-switch control remain legible on the surrounding desktop. Density is generous enough for recruitment-scale reading, and plain mode is equally designed rather than treated as an error fallback.
 
 **Key Characteristics:**
 - Cherry red is the environmental field; ivory carries the main reading surface.
@@ -125,13 +125,13 @@ The display face gives headings and controls a compact, soft-pixel voice. Nunito
 
 ## Layout
 
-The desktop is a full-viewport field. On each scrolling main section, the masthead is positioned at the top of that section with `position: absolute`: 16px from the horizontal edges and 16px from the top, expanding to 32px horizontally and 24px from the top at desktop widths. It is not `position: fixed`. The welcome window is centered in the remaining space. Desktop content uses a 768px maximum for the welcome window; the desktop placeholder uses a 672px maximum and its body height is `min(60svh, 30rem)`. The plain view follows a 768px reading column.
+The desktop is a full-viewport field. On each scrolling main section, the masthead is positioned at the top of that section with `position: absolute`: 16px from the horizontal edges and 16px from the top, expanding to 32px horizontally and 24px from the top at desktop widths. It is not `position: fixed`. The welcome window is centered in the remaining space. Desktop content uses a 768px maximum for the welcome window; the desktop placeholder uses a 672px maximum and its body height is `min(60svh, 30rem)`. Plain mode is its own full-height ivory view with a 768px reading column.
 
-On small screens, the masthead stays at the top of the boot and desktop sections, the window uses 16px side gutters, and data columns become stacked rows. Only the combined compact-screen rule (`max-width: 640px` and `max-height: 700px`) further reduces the boot screen's top and bottom padding and interior spacing; a width-only or height-only viewport does not activate that reduction. The same scroll surface uses a cream 10px-wide track and a 10px square thumb with a boot-wine rest state and a pressed-oxblood hover state.
+On small screens, the masthead stays at the top of each mode, the window uses 16px side gutters, and data columns become stacked rows. Only the combined compact-screen rule (`max-width: 640px` and `max-height: 700px`) further reduces the boot screen's top and bottom padding and interior spacing; a width-only or height-only viewport does not activate that reduction. The same scroll surface uses a cream 10px-wide track and a 10px square thumb with a boot-wine rest state and a pressed-oxblood hover state.
 
-**The Plain Alternative Rule.** Every interactive desktop state retains a visible, fully readable plain section beneath it; mobile does not hide this fallback.
+**The Exclusive Plain-View Rule.** Every state keeps a visible mode-switch button in the same masthead position: interactive states switch to plain view, and plain mode replaces the boot screen and desktop entirely, omits Press Start, and switches back to the boot screen.
 
-**The Section-Masthead Rule.** Keep mastheads as absolute top-of-section landmarks, not fixed browser overlays. Each boot or desktop state owns its masthead within that scrolling main section.
+**The Section-Masthead Rule.** Keep mastheads as absolute top-of-section landmarks, not fixed browser overlays. Each mode owns its masthead within that mode's main section.
 
 **The Compact-Screen Rule.** Reduce boot padding and interior spacing only when both compact constraints are true: a maximum width of 640px and a maximum height of 700px.
 
@@ -148,7 +148,7 @@ Depth is primarily tonal and structural: cream windows sit over cherry, 2px burg
 
 ## Shapes
 
-Pocket Desktop is square and hard-edged. The welcome window, window bar, chips, masthead link, and buttons use square corners. The only recurring softened forms are the soft 4px pixel wallpaper fragments and the 10px window-tray dots, not border radii.
+Pocket Desktop is square and hard-edged. The welcome window, window bar, chips, masthead button, and controls use square corners. The only recurring softened forms are the soft 4px pixel wallpaper fragments and the 10px window-tray dots, not border radii.
 
 Thin 1px–2px borders carry most form boundaries. The window bar uses a 2px lower border, while reading and technology surfaces use 1px rules.
 
@@ -161,7 +161,6 @@ Thin 1px–2px borders carry most form boundaries. The window bar uses a 2px low
 - **Primary:** Ivory text on pocket cherry; desktop padding is 12px 28px, full-width on mobile, 48px minimum height.
 - **Hover / Focus:** Hover moves to boot wine; keyboard focus uses a 2px ring with 4px offset in the matching text or ivory color.
 - **Active:** The inset bevel reverses on press.
-- **Plain View:** Uses the same primary button pattern and 24px horizontal padding.
 
 ### Chips
 - **Style:** Ivory filling, 1px pocket-cherry border, burgundy text, 6px 12px padding.
@@ -174,13 +173,11 @@ Thin 1px–2px borders carry most form boundaries. The window bar uses a 2px low
 - **Desktop Placeholder:** Ivory 672px window with a body height of `min(60svh, 30rem)`, centered status and primary return action.
 
 ### Navigation
-- **Skip Link:** A compact ivory-outlined masthead link, dark wine filling, 12px 16px padding, underlined ivory text, and visible hover/focus states.
-- **Desktop Masthead:** Upper-left Pixelify identity, upper-right skip link, 16px–32px responsive gutters.
+- **View Switch:** A compact masthead button in the same position in boot, desktop, and plain modes, with dark wine filling, 12px 16px padding, underlined ivory text, and visible hover/focus states.
+- **Desktop Masthead:** Upper-left Pixelify identity, upper-right view switch, 16px–32px responsive gutters.
 
 ### Signature Component
 **Welcome Window.** The window combines a compact `WELCOME` bar, oversized personal name, short role line, school and scholarship split, technology chips, and one primary action. Mobile keeps the same reading order and stacks the data split into rows.
-
-**The Start-Then-Fallback Rule.** Press Start may move into the desktop state, but plain view remains on the same page and is always available by link and normal scrolling.
 
 ## Do's and Don'ts
 
@@ -188,7 +185,7 @@ Thin 1px–2px borders carry most form boundaries. The window bar uses a 2px low
 - **Do** keep the personal name as the strongest text in the welcome window.
 - **Do** use the ivory surface for long reading and factual information.
 - **Do** use 320px as the minimum viewport width and preserve 16px side gutters.
-- **Do** preserve keyboard focus, Enter/Space starting behavior, and `prefers-reduced-motion` treatment.
+- **Do** move focus to the new view's main heading when switching modes, preserve Enter/Space starting behavior, and respect `prefers-reduced-motion`.
 
 ### Don't:
 - **Don't** replace the square window chrome with rounded cards or pills.

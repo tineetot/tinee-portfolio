@@ -17,21 +17,48 @@ function TechnologyList() {
   )
 }
 
-function PlainView({ onStart }) {
+function ViewMasthead({ isPlain = false, onSwitch }) {
   return (
-    <section
+    <div className="absolute inset-x-4 top-4 z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 sm:inset-x-8 sm:top-6">
+      <p
+        className={`hidden font-display text-xs tracking-wide min-[380px]:block ${
+          isPlain ? 'text-[#672331]' : 'text-white'
+        } sm:text-sm`}
+      >
+        TINE / PORTFOLIO DESKTOP
+      </p>
+      <button
+        type="button"
+        onClick={onSwitch}
+        className={`ml-auto shrink-0 whitespace-nowrap border border-white/80 bg-[#8e2638] px-3 py-2 text-sm font-semibold text-white underline decoration-white/70 underline-offset-4 transition-colors hover:bg-[#762132] focus-visible:outline-2 focus-visible:outline-offset-4 ${
+          isPlain
+            ? 'focus-visible:outline-[#8e2638]'
+            : 'focus-visible:outline-white'
+        } motion-reduce:transition-none`}
+      >
+        {isPlain ? 'Switch to interactive view' : 'Switch to plain view'}
+      </button>
+    </div>
+  )
+}
+
+function PlainView({ onSwitchToInteractive, plainTitleRef }) {
+  return (
+    <main
       id="plain-view"
       aria-labelledby="plain-view-title"
-      tabIndex="-1"
-      className="bg-[#fff8e9] px-5 py-14 text-[#352025] sm:px-8 sm:py-16"
+      className="relative min-h-svh bg-[#fff8e9] px-5 pb-14 pt-24 text-[#352025] sm:px-8 sm:pb-16"
     >
+      <ViewMasthead isPlain onSwitch={onSwitchToInteractive} />
       <div className="mx-auto max-w-3xl">
-        <h2
+        <h1
+          ref={plainTitleRef}
           id="plain-view-title"
-          className="font-display text-3xl leading-tight text-[#8e2638] sm:text-4xl"
+          tabIndex="-1"
+          className="font-display text-3xl leading-tight text-[#8e2638] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8e2638] sm:text-4xl"
         >
           Plain view
-        </h2>
+        </h1>
         <p className="mt-4 max-w-[65ch] text-base leading-7 sm:text-lg">
           Kristine Joice Borres, known as Tine, is a 2nd-year BS Information
           Technology student specializing in Mobile and Web Applications at
@@ -46,15 +73,8 @@ function PlainView({ onStart }) {
           </h3>
           <TechnologyList />
         </div>
-        <button
-          type="button"
-          onClick={onStart}
-          className="pixel-button mt-9 min-h-12 px-6 py-3 font-display text-lg text-white transition-colors hover:bg-[#8e2638] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8e2638] motion-reduce:transition-none"
-        >
-          Press Start
-        </button>
       </div>
-    </section>
+    </main>
   )
 }
 
@@ -71,20 +91,15 @@ function WindowBar({ title }) {
   )
 }
 
-function BootScreen({ onStart, startButtonRef }) {
+function BootScreen({
+  onStart,
+  onSwitchToPlain,
+  startButtonRef,
+  welcomeTitleRef,
+}) {
   return (
     <main className="boot-screen pixel-wallpaper relative flex min-h-svh items-center justify-center px-4 pb-10 pt-20 sm:px-8 sm:pb-14">
-      <div className="absolute inset-x-4 top-4 z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 sm:inset-x-8 sm:top-6">
-        <p className="font-display text-xs tracking-wide text-white sm:text-sm">
-          TINE / PORTFOLIO DESKTOP
-        </p>
-        <a
-          href="#plain-view"
-          className="shrink-0 border border-white/80 bg-[#8e2638] px-3 py-2 text-sm font-semibold text-white underline decoration-white/70 underline-offset-4 transition-colors hover:bg-[#762132] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
-        >
-          Skip to plain view
-        </a>
-      </div>
+      <ViewMasthead onSwitch={onSwitchToPlain} />
 
       <section
         aria-labelledby="welcome-title"
@@ -93,8 +108,10 @@ function BootScreen({ onStart, startButtonRef }) {
         <WindowBar title="WELCOME" />
         <div className="p-5 sm:p-8 lg:p-10">
           <h1
+            ref={welcomeTitleRef}
             id="welcome-title"
-            className="max-w-[18ch] break-words font-display text-[clamp(2rem,7vw,3.8rem)] leading-[1.08] tracking-[-0.035em] text-[#8e2638]"
+            tabIndex="-1"
+            className="max-w-[18ch] break-words font-display text-[clamp(2rem,7vw,3.8rem)] leading-[1.08] tracking-[-0.035em] text-[#8e2638] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8e2638]"
           >
             Kristine Joice Borres
           </h1>
@@ -150,7 +167,7 @@ function BootScreen({ onStart, startButtonRef }) {
   )
 }
 
-function DesktopPlaceholder({ onReturn, desktopRef }) {
+function DesktopPlaceholder({ onReturn, onSwitchToPlain, desktopRef }) {
   return (
     <main
       id="desktop"
@@ -159,17 +176,7 @@ function DesktopPlaceholder({ onReturn, desktopRef }) {
       aria-labelledby="desktop-title"
       className="pixel-wallpaper relative flex min-h-svh items-center justify-center px-4 pb-10 pt-20 text-white sm:px-8 sm:pb-14"
     >
-      <div className="absolute inset-x-4 top-4 z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 sm:inset-x-8 sm:top-6">
-        <p className="font-display text-xs tracking-wide sm:text-sm">
-          TINE / PORTFOLIO DESKTOP
-        </p>
-        <a
-          href="#plain-view"
-          className="shrink-0 border border-white/80 bg-[#8e2638] px-3 py-2 text-sm font-semibold text-white underline decoration-white/70 underline-offset-4 transition-colors hover:bg-[#762132] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
-        >
-          Skip to plain view
-        </a>
-      </div>
+      <ViewMasthead onSwitch={onSwitchToPlain} />
 
       <section className="welcome-window w-full max-w-2xl border-2 border-white bg-[#fff8e9] text-[#352025]">
         <WindowBar title="DESKTOP" />
@@ -202,40 +209,70 @@ function DesktopPlaceholder({ onReturn, desktopRef }) {
 
 function App() {
   const [isStarted, setIsStarted] = useState(false)
+  const [isPlain, setIsPlain] = useState(false)
   const desktopRef = useRef(null)
   const startButtonRef = useRef(null)
-  const focusAfterTransitionRef = useRef(false)
+  const plainTitleRef = useRef(null)
+  const welcomeTitleRef = useRef(null)
+  const focusAfterTransitionRef = useRef(null)
 
   useEffect(() => {
-    if (!focusAfterTransitionRef.current) return
+    const focusTarget = focusAfterTransitionRef.current
+    if (!focusTarget) return
 
-    focusAfterTransitionRef.current = false
-    const nextFocus = isStarted ? desktopRef.current : startButtonRef.current
+    focusAfterTransitionRef.current = null
+    const nextFocus =
+      focusTarget === 'heading'
+        ? isPlain
+          ? plainTitleRef.current
+          : welcomeTitleRef.current
+        : focusTarget === 'desktop'
+          ? desktopRef.current
+          : startButtonRef.current
     nextFocus?.focus()
-  }, [isStarted])
+  }, [isPlain, isStarted])
 
   function startDesktop() {
-    focusAfterTransitionRef.current = true
+    focusAfterTransitionRef.current = 'desktop'
     setIsStarted(true)
   }
 
   function returnToWelcome() {
-    focusAfterTransitionRef.current = true
+    focusAfterTransitionRef.current = 'start'
     setIsStarted(false)
   }
 
+  function switchToPlain() {
+    focusAfterTransitionRef.current = 'heading'
+    setIsPlain(true)
+  }
+
+  function switchToInteractive() {
+    focusAfterTransitionRef.current = 'heading'
+    setIsStarted(false)
+    setIsPlain(false)
+  }
+
   return (
-    <>
-      {isStarted ? (
-        <DesktopPlaceholder
-          onReturn={returnToWelcome}
-          desktopRef={desktopRef}
-        />
-      ) : (
-        <BootScreen onStart={startDesktop} startButtonRef={startButtonRef} />
-      )}
-      <PlainView onStart={startDesktop} />
-    </>
+    isPlain ? (
+      <PlainView
+        onSwitchToInteractive={switchToInteractive}
+        plainTitleRef={plainTitleRef}
+      />
+    ) : isStarted ? (
+      <DesktopPlaceholder
+        onReturn={returnToWelcome}
+        onSwitchToPlain={switchToPlain}
+        desktopRef={desktopRef}
+      />
+    ) : (
+      <BootScreen
+        onStart={startDesktop}
+        onSwitchToPlain={switchToPlain}
+        startButtonRef={startButtonRef}
+        welcomeTitleRef={welcomeTitleRef}
+      />
+    )
   )
 }
 

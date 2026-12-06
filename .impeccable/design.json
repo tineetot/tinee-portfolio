@@ -197,17 +197,17 @@
       "css": ".ds-placeholder { width: min(100%, 672px); border: 2px solid #ffffff; background: #fff8e9; color: #352025; box-shadow: 0 18px 48px rgba(87,21,34,0.27); } .ds-window-bar { min-height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #7d2838; background: #f7e8d2; color: #672331; padding: 0 16px; font-family: 'Pixelify Sans', sans-serif; } .ds-window-lights { display: flex; gap: 6px; } .ds-window-lights i { width: 10px; height: 10px; border: 1px solid #8e2638; background: #f25563; } .ds-window-lights i:nth-child(2) { background: #f2bb68; } .ds-window-lights i:nth-child(3) { background: #fff8e9; } .ds-placeholder-body { min-height: min(60svh, 30rem); display: grid; place-content: center; justify-items: center; padding: 48px 40px; text-align: center; } .ds-caret { width: 8px; height: 32px; margin-bottom: 20px; background: #d64050; animation: ds-caret-blink 1.15s steps(2, start) infinite; } .ds-placeholder h2 { margin: 0; color: #8e2638; font-family: 'Pixelify Sans', sans-serif; font-size: 36px; } .ds-placeholder p { color: #672331; } @keyframes ds-caret-blink { to { visibility: hidden; } } .ds-btn-primary { min-height: 48px; border: 2px solid #702233; background: #b72d40; color: #fff8e9; padding: 12px 24px; font-family: 'Pixelify Sans', sans-serif; font-size: 18px; box-shadow: inset 1px 1px rgba(255,255,255,0.50), inset -2px -2px rgba(112,34,51,0.31); }"
     },
     {
-      "name": "Skip to Plain View",
-      "kind": "nav",
+      "name": "View Mode Switch",
+      "kind": "button",
       "refersTo": "button-primary-hover",
-      "description": "Compact masthead link to the fully readable plain view.",
-      "html": "<a class=\"ds-skip-link\" href=\"#plain-view\">Skip to plain view</a>",
-      "css": ".ds-skip-link { display: inline-block; border: 1px solid rgba(255,255,255,0.80); background: #8e2638; color: #ffffff; padding: 8px 12px; font-family: 'Nunito Sans', sans-serif; font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255,255,255,0.70); text-underline-offset: 4px; transition: background-color 150ms; } .ds-skip-link:hover { background: #762132; } .ds-skip-link:focus-visible { outline: 2px solid #ffffff; outline-offset: 4px; }"
+      "description": "Compact masthead button that switches to plain mode or back to the boot screen, in the same position across all states.",
+      "html": "<button class=\"ds-view-switch\" type=\"button\">Switch to plain view</button>",
+      "css": ".ds-view-switch { display: inline-block; border: 1px solid rgba(255,255,255,0.80); background: #8e2638; color: #ffffff; padding: 8px 12px; font-family: 'Nunito Sans', sans-serif; font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255,255,255,0.70); text-underline-offset: 4px; transition: background-color 150ms; } .ds-view-switch:hover { background: #762132; } .ds-view-switch:focus-visible { outline: 2px solid #ffffff; outline-offset: 4px; }"
     }
   ],
   "narrative": {
     "northStar": "The Warm Pocket Desktop",
-    "overview": "Pocket Desktop is a warm first-boot experience: a cherry-red field, a small ivory application window, and restrained retro controls. The system feels personal and intentional rather than nostalgic costume; the desktop motif is limited to window chrome, square pixel ornaments, compact type, and a clear plain-view alternative.\n\nThe interface has one strong visual anchor at a time. The welcome window dominates first view, while the top identity and skip control remain legible on the surrounding desktop. Density is generous enough for recruitment-scale reading, and the plain view is equally designed rather than treated as an error fallback.",
+    "overview": "Pocket Desktop is a warm first-boot experience: a cherry-red field, a small ivory application window, and restrained retro controls. The system feels personal and intentional rather than nostalgic costume; the desktop motif is limited to window chrome, square pixel ornaments, compact type, and a clear plain-view alternative.\n\nThe interface has one strong visual anchor at a time. The welcome window dominates first view, while the top identity and view-switch control remain legible on the surrounding desktop. Density is generous enough for recruitment-scale reading, and plain mode is equally designed rather than treated as an error fallback.",
     "keyCharacteristics": [
       "Cherry red is the environmental field; ivory carries the main reading surface.",
       "Pixel-display type marks identity and controls; rounded humanist text carries the body.",
@@ -226,13 +226,13 @@
         "section": "typography"
       },
       {
-        "name": "The Plain Alternative Rule",
-        "body": "Every interactive desktop state retains a visible, fully readable plain section beneath it; mobile does not hide this fallback.",
+        "name": "The Exclusive Plain-View Rule",
+        "body": "Every interactive state has a visible switch to plain view in the same masthead position. Plain mode replaces the boot screen and desktop entirely, omits Press Start, and offers a switch back to the boot screen.",
         "section": "layout"
       },
       {
         "name": "The Section-Masthead Rule",
-        "body": "Keep mastheads as absolute top-of-section landmarks, not fixed browser overlays. Each boot or desktop state owns its masthead within that scrolling main section.",
+        "body": "Keep mastheads as absolute top-of-section landmarks, not fixed browser overlays. Each mode owns its masthead within its main section.",
         "section": "layout"
       },
       {
@@ -254,18 +254,13 @@
         "name": "The Square-Chrome Rule",
         "body": "Preserve square containers and explicit hairline borders; do not introduce rounded cards or pill controls.",
         "section": "elevation"
-      },
-      {
-        "name": "The Start-Then-Fallback Rule",
-        "body": "Press Start may move into the desktop state, but plain view remains on the same page and is always available by link and normal scrolling.",
-        "section": "elevation"
       }
     ],
     "dos": [
       "Do keep the personal name as the strongest text in the welcome window.",
       "Do use the ivory surface for long reading and factual information.",
       "Do use 320px as the minimum viewport width and preserve 16px side gutters.",
-      "Do preserve keyboard focus, Enter/Space starting behavior, and `prefers-reduced-motion` treatment."
+      "Do move focus to the new view's main heading when switching modes, preserve Enter/Space starting behavior, and respect `prefers-reduced-motion`."
     ],
     "donts": [
       "Don't replace the square window chrome with rounded cards or pills.",
