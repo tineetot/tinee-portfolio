@@ -43,13 +43,26 @@ const technologyGroups = [
   },
 ]
 
-function TechnologyList({ technologies, label = 'Technology stack' }) {
+function TechnologyList({
+  technologies,
+  label = 'Technology stack',
+  variant = 'plain',
+}) {
   return (
-    <ul className="mt-3 flex flex-wrap gap-2" aria-label={label}>
+    <ul
+      className={`mt-3 flex flex-wrap gap-2 ${
+        variant === 'boot' ? 'md:grid md:grid-cols-4' : ''
+      }`}
+      aria-label={label}
+    >
       {technologies.map((technology) => (
         <li
           key={technology}
-          className="border border-[#b72d40] bg-white px-3 py-1.5 font-display text-sm text-[#672331] sm:text-base"
+          className={`border border-[#b72d40] bg-white px-3 py-1.5 font-display text-sm text-[#672331] sm:text-base ${
+            variant === 'boot'
+              ? 'md:flex md:items-center md:justify-center md:text-center md:whitespace-nowrap'
+              : ''
+          }`}
         >
           {technologyNames[technology]}
         </li>
@@ -195,7 +208,7 @@ function BootScreen({
             <h2 className="font-display text-sm tracking-wide text-[#672331] sm:text-base">
               TECH STACK
             </h2>
-            <TechnologyList technologies={quickSignalTechnologies} />
+            <TechnologyList technologies={quickSignalTechnologies} variant="boot" />
           </div>
 
           <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
