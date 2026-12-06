@@ -1,16 +1,57 @@
 import { useEffect, useRef, useState } from 'react'
 
-const technologies = ['Java', 'React', 'Vite', 'Firebase', 'Python', 'NumPy']
+const technologyNames = {
+  javaScript: 'JavaScript',
+  typeScript: 'TypeScript',
+  java: 'Java',
+  python: 'Python',
+  sql: 'SQL',
+  html: 'HTML',
+  css: 'CSS',
+  react: 'React',
+  vite: 'Vite',
+  tailwindCss: 'Tailwind CSS',
+  firebase: 'Firebase',
+  numpy: 'NumPy',
+  git: 'Git',
+  github: 'GitHub',
+  vsCode: 'VS Code',
+  figma: 'Figma',
+  androidStudio: 'Android Studio',
+  googleColab: 'Google Colab',
+  drawIo: 'Draw.io',
+}
 
-function TechnologyList() {
+const quickSignalTechnologies = [
+  'javaScript',
+  'typeScript',
+  'java',
+  'python',
+  'sql',
+  'react',
+  'tailwindCss',
+  'firebase',
+]
+
+const technologyGroups = [
+  { name: 'Languages', technologies: ['java', 'python', 'javaScript', 'typeScript', 'sql'] },
+  { name: 'Web', technologies: ['html', 'css', 'react', 'vite', 'tailwindCss', 'firebase'] },
+  { name: 'Libraries', technologies: ['numpy'] },
+  {
+    name: 'Tools',
+    technologies: ['git', 'github', 'vsCode', 'figma', 'androidStudio', 'googleColab', 'drawIo'],
+  },
+]
+
+function TechnologyList({ technologies, label = 'Technology stack' }) {
   return (
-    <ul className="mt-3 flex flex-wrap gap-2" aria-label="Technology stack">
+    <ul className="mt-3 flex flex-wrap gap-2" aria-label={label}>
       {technologies.map((technology) => (
         <li
           key={technology}
           className="border border-[#b72d40] bg-white px-3 py-1.5 font-display text-sm text-[#672331] sm:text-base"
         >
-          {technology}
+          {technologyNames[technology]}
         </li>
       ))}
     </ul>
@@ -71,7 +112,16 @@ function PlainView({ onSwitchToInteractive, plainTitleRef }) {
           <h3 className="font-display text-xl text-[#672331] sm:text-2xl">
             Technology stack
           </h3>
-          <TechnologyList />
+          <div className="mt-4 space-y-5">
+            {technologyGroups.map(({ name, technologies }) => (
+              <section key={name}>
+                <h4 className="font-display text-sm tracking-wide text-[#672331]">
+                  {name}
+                </h4>
+                <TechnologyList technologies={technologies} label={name} />
+              </section>
+            ))}
+          </div>
         </div>
       </div>
     </main>
@@ -145,7 +195,7 @@ function BootScreen({
             <h2 className="font-display text-sm tracking-wide text-[#672331] sm:text-base">
               TECH STACK
             </h2>
-            <TechnologyList />
+            <TechnologyList technologies={quickSignalTechnologies} />
           </div>
 
           <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
