@@ -141,6 +141,71 @@
   box-shadow: 0 18px 48px #57152245;
 }
 
+.welcome-name__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.welcome-name__letter {
+  display: inline-block;
+  transform-origin: 50% 70%;
+  transition:
+    color 100ms steps(2, end),
+    transform 100ms steps(2, end);
+}
+
+.pixel-button,
+.masthead-switch {
+  transition:
+    background-color 100ms steps(2, end),
+    color 100ms steps(2, end);
+}
+
+.technology-chip,
+.pixel-small-text {
+  transition: color 100ms steps(2, end);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .welcome-name__letter:hover {
+    color: #f25563;
+    transform: scale(1.06);
+  }
+
+  .pixel-button:hover,
+  .masthead-switch:hover {
+    color: #f2bb68;
+  }
+
+  .technology-chip:hover,
+  .pixel-small-text:hover {
+    color: #b72d40;
+  }
+
+  .pixel-small-text--on-dark:hover {
+    color: #f2bb68;
+  }
+}
+
+.welcome-name:focus-visible .welcome-name__letter {
+  color: #f25563;
+  transform: scale(1.06);
+}
+
+.pixel-button:focus-visible,
+.masthead-switch:focus-visible {
+  color: #f2bb68;
+}
+
+.technology-chip:focus-visible,
+.pixel-small-text:focus-visible {
+  color: #b72d40;
+}
+
+.pixel-small-text--on-dark:focus-visible {
+  color: #f2bb68;
+}
+
 .pixel-button {
   border: 2px solid #702233;
   background: #b72d40;
@@ -168,6 +233,19 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     scroll-behavior: auto;
+  }
+
+  .welcome-name__letter,
+  .pixel-button,
+  .masthead-switch,
+  .technology-chip,
+  .pixel-small-text {
+    transition: none;
+  }
+
+  .welcome-name__letter:hover,
+  .welcome-name:focus-visible .welcome-name__letter {
+    transform: none;
   }
 
   .pixel-caret {

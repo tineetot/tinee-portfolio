@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 
 const technologyNames = {
   javaScript: 'JavaScript',
@@ -58,7 +58,7 @@ function TechnologyList({
       {technologies.map((technology) => (
         <li
           key={technology}
-          className={`border border-[#b72d40] bg-white px-3 py-1.5 font-display text-sm text-[#672331] sm:text-base ${
+          className={`technology-chip border border-[#b72d40] bg-white px-3 py-1.5 font-display text-sm text-[#672331] sm:text-base ${
             variant === 'boot'
               ? 'md:flex md:items-center md:justify-center md:text-center md:whitespace-nowrap'
               : ''
@@ -75,7 +75,9 @@ function ViewMasthead({ isPlain = false, onSwitch }) {
   return (
     <div className="absolute inset-x-4 top-4 z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 sm:inset-x-8 sm:top-6">
       <p
-        className={`hidden font-display text-xs tracking-wide min-[380px]:block ${
+        className={`pixel-small-text ${
+          isPlain ? '' : 'pixel-small-text--on-dark'
+        } hidden font-display text-xs tracking-wide min-[380px]:block ${
           isPlain ? 'text-[#672331]' : 'text-white'
         } sm:text-sm`}
       >
@@ -84,7 +86,7 @@ function ViewMasthead({ isPlain = false, onSwitch }) {
       <button
         type="button"
         onClick={onSwitch}
-        className={`ml-auto shrink-0 whitespace-nowrap border border-white/80 bg-[#8e2638] px-3 py-2 text-sm font-semibold text-white underline decoration-white/70 underline-offset-4 transition-colors hover:bg-[#762132] focus-visible:outline-2 focus-visible:outline-offset-4 ${
+        className={`masthead-switch ml-auto shrink-0 whitespace-nowrap border border-white/80 bg-[#8e2638] px-3 py-2 text-sm font-semibold text-white underline decoration-white/70 underline-offset-4 transition-colors hover:bg-[#762132] focus-visible:outline-2 focus-visible:outline-offset-4 ${
           isPlain
             ? 'focus-visible:outline-[#8e2638]'
             : 'focus-visible:outline-white'
@@ -128,7 +130,7 @@ function PlainView({ onSwitchToInteractive, plainTitleRef }) {
           <div className="mt-4 space-y-5">
             {technologyGroups.map(({ name, technologies }) => (
               <section key={name}>
-                <h4 className="font-display text-sm tracking-wide text-[#672331]">
+                <h4 className="pixel-small-text font-display text-sm tracking-wide text-[#672331]">
                   {name}
                 </h4>
                 <TechnologyList technologies={technologies} label={name} />
@@ -144,7 +146,9 @@ function PlainView({ onSwitchToInteractive, plainTitleRef }) {
 function WindowBar({ title }) {
   return (
     <div className="flex min-h-11 items-center justify-between border-b-2 border-[#7d2838] bg-[#f7e8d2] px-4">
-      <p className="font-display text-sm text-[#672331] sm:text-base">{title}</p>
+      <p className="pixel-small-text font-display text-sm text-[#672331] sm:text-base">
+        {title}
+      </p>
       <div className="flex gap-1.5" aria-hidden="true">
         <span className="size-2.5 border border-[#8e2638] bg-[#f25563]" />
         <span className="size-2.5 border border-[#8e2638] bg-[#f2bb68]" />
@@ -173,10 +177,22 @@ function BootScreen({
           <h1
             ref={welcomeTitleRef}
             id="welcome-title"
-            tabIndex="-1"
-            className="max-w-[18ch] break-words font-display text-[clamp(2rem,7vw,3.8rem)] leading-[1.08] tracking-[-0.035em] text-[#8e2638] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8e2638]"
+            tabIndex="0"
+            aria-label="Kristine Joice Borres"
+            className="welcome-name max-w-[18ch] break-words font-display text-[clamp(2rem,7vw,3.8rem)] leading-[1.08] tracking-[-0.035em] text-[#8e2638] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8e2638]"
           >
-            Kristine Joice Borres
+            {'Kristine Joice Borres'.split(' ').map((word, wordIndex) => (
+              <Fragment key={`${word}-${wordIndex}`}>
+                <span className="welcome-name__word" aria-hidden="true">
+                  {Array.from(word).map((letter, letterIndex) => (
+                    <span key={letterIndex} className="welcome-name__letter">
+                      {letter}
+                    </span>
+                  ))}
+                </span>
+                {wordIndex < 2 ? ' ' : null}
+              </Fragment>
+            ))}
           </h1>
           <p className="mt-2 font-display text-lg text-[#672331] sm:text-xl">
             Known as Tine
@@ -187,7 +203,7 @@ function BootScreen({
 
           <dl className="mt-7 grid border-y border-[#cda7a0] sm:grid-cols-2">
             <div className="py-4 sm:pr-5">
-              <dt className="font-display text-xs tracking-wide text-[#672331] sm:text-sm">
+              <dt className="pixel-small-text font-display text-xs tracking-wide text-[#672331] sm:text-sm">
                 SCHOOL
               </dt>
               <dd className="mt-1 text-base font-semibold leading-6 sm:text-lg">
@@ -195,7 +211,7 @@ function BootScreen({
               </dd>
             </div>
             <div className="border-t border-[#cda7a0] py-4 sm:border-l sm:border-t-0 sm:pl-5">
-              <dt className="font-display text-xs tracking-wide text-[#672331] sm:text-sm">
+              <dt className="pixel-small-text font-display text-xs tracking-wide text-[#672331] sm:text-sm">
                 SCHOLARSHIP
               </dt>
               <dd className="mt-1 text-base font-semibold leading-6 sm:text-lg">
@@ -205,7 +221,7 @@ function BootScreen({
           </dl>
 
           <div className="mt-6">
-            <h2 className="font-display text-sm tracking-wide text-[#672331] sm:text-base">
+            <h2 className="pixel-small-text font-display text-sm tracking-wide text-[#672331] sm:text-base">
               TECH STACK
             </h2>
             <TechnologyList technologies={quickSignalTechnologies} variant="boot" />
@@ -220,7 +236,7 @@ function BootScreen({
             >
               Press Start
             </button>
-            <p className="text-sm leading-6 text-[#672331]">
+            <p className="pixel-small-text text-sm leading-6 text-[#672331]">
               Enter or Space to start
             </p>
           </div>
