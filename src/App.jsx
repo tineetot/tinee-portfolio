@@ -1,5 +1,27 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
+import { FaDatabase, FaEnvelope, FaGithub, FaJava, FaLinkedin } from 'react-icons/fa'
+import {
+  SiAndroidstudio,
+  SiCss,
+  SiDiagramsdotnet,
+  SiFigma,
+  SiFirebase,
+  SiGit,
+  SiGithub,
+  SiGooglecolab,
+  SiHtml5,
+  SiJavascript,
+  SiNumpy,
+  SiPython,
+  SiReact,
+  SiTailwindcss,
+  SiTypescript,
+  SiVite,
+} from 'react-icons/si'
+import { VscVscode } from 'react-icons/vsc'
 import skyImage from './assets/sky/sky-red.jpg'
+
+const contactEmail = import.meta.env.VITE_CONTACT_EMAIL?.trim()
 
 const technologyNames = {
   javaScript: 'JavaScript',
@@ -23,6 +45,28 @@ const technologyNames = {
   drawIo: 'Draw.io',
 }
 
+const technologyIcons = {
+  javaScript: SiJavascript,
+  typeScript: SiTypescript,
+  java: FaJava,
+  python: SiPython,
+  sql: FaDatabase,
+  html: SiHtml5,
+  css: SiCss,
+  react: SiReact,
+  vite: SiVite,
+  tailwindCss: SiTailwindcss,
+  firebase: SiFirebase,
+  numpy: SiNumpy,
+  git: SiGit,
+  github: SiGithub,
+  vsCode: VscVscode,
+  figma: SiFigma,
+  androidStudio: SiAndroidstudio,
+  googleColab: SiGooglecolab,
+  drawIo: SiDiagramsdotnet,
+}
+
 const quickSignalTechnologies = [
   'javaScript',
   'typeScript',
@@ -44,31 +88,74 @@ const technologyGroups = [
   },
 ]
 
-function TechnologyList({
-  technologies,
-  label = 'Technology stack',
-  variant = 'plain',
-}) {
+function TechnologyList({ technologies, label = 'Technology stack' }) {
   return (
     <ul
-      className={`mt-3 flex flex-wrap gap-2 ${
-        variant === 'boot' ? 'md:grid md:grid-cols-4' : ''
-      }`}
+      className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3"
       aria-label={label}
     >
-      {technologies.map((technology) => (
-        <li
-          key={technology}
-          className={`technology-chip border border-[#b72d40] bg-white px-3 py-1.5 font-display text-sm text-[#672331] sm:text-base ${
-            variant === 'boot'
-              ? 'md:flex md:items-center md:justify-center md:text-center md:whitespace-nowrap'
-              : ''
-          }`}
-        >
-          {technologyNames[technology]}
-        </li>
-      ))}
+      {technologies.map((technology) => {
+        const Icon = technologyIcons[technology]
+        return (
+          <li
+            key={technology}
+            className="flex min-h-8 items-center gap-2 font-display text-sm text-[#672331] sm:text-base"
+          >
+            <Icon
+              aria-hidden="true"
+              focusable="false"
+              className="size-5 shrink-0 text-[#b72d40]"
+            />
+            <span>{technologyNames[technology]}</span>
+          </li>
+        )
+      })}
     </ul>
+  )
+}
+
+function ContactLinks({ className = '' }) {
+  const links = [
+    {
+      label: 'GitHub',
+      href: 'https://github.com/tineetot',
+      external: true,
+      icon: FaGithub,
+    },
+    {
+      label: 'LinkedIn',
+      href: 'https://www.linkedin.com/in/kristineborres/',
+      external: true,
+      icon: FaLinkedin,
+    },
+    ...(contactEmail
+      ? [{ label: 'Email', href: `mailto:${contactEmail}`, icon: FaEnvelope }]
+      : []),
+  ]
+
+  return (
+    <nav aria-label="Contact links" className={className}>
+      <ul className="flex flex-wrap gap-2">
+        {links.map(({ label, href, external, icon: Icon }) => (
+          <li key={label}>
+            <a
+              href={href}
+              aria-label={label}
+              target={external ? '_blank' : undefined}
+              rel={external ? 'noopener noreferrer' : undefined}
+              className="inline-flex min-h-12 items-center justify-center gap-2 border-2 border-[#b72d40] bg-[#fff8e9] px-4 py-2 font-display text-sm text-[#672331] no-underline transition-colors hover:border-[#702233] hover:bg-[#f2bb68] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#702233] focus-visible:ring-2 focus-visible:ring-[#f2bb68] motion-reduce:transition-none"
+            >
+              <Icon
+                aria-hidden="true"
+                focusable="false"
+                className="size-4 shrink-0 text-[#b72d40]"
+              />
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 }
 
@@ -252,11 +339,13 @@ function PlainView({ onSwitchToInteractive, plainTitleRef }) {
         <p className="mt-4 max-w-[65ch] text-base leading-7 sm:text-lg">
           Kristine Joice Borres, known as Tine, is a 2nd-year BS Information
           Technology student specializing in Mobile and Web Applications at
-          National University - Mall of Asia (NU MOA), and a DOST-SEI scholar.
+          National University - Mall of Asia (NU MOA), and a DOST-SEI Merit
+          Scholar.
         </p>
         <p className="mt-3 max-w-[65ch] text-base leading-7 sm:text-lg">
           Her focus is software and AI/ML engineering.
         </p>
+        <ContactLinks className="mt-6" />
         <div className="mt-8 border-t border-[#d9b8ad] pt-6">
           <h3 className="font-display text-xl text-[#672331] sm:text-2xl">
             Technology stack
@@ -343,33 +432,35 @@ function BootScreen({
             Known as Tine
           </p>
           <p className="mt-5 max-w-[65ch] text-base leading-7 sm:text-lg">
-            Software and AI/ML engineering
+            2nd-year BSIT student at National University MOA and a DOST-SEI
+            Merit Scholar.
+          </p>
+          <p className="mt-2 max-w-[65ch] text-base leading-7 sm:text-lg">
+            Currently learning{' '}
+            <span className="inline-flex translate-y-[-1px] items-center whitespace-nowrap border border-[#b72d40] bg-[#f7e8d2] px-1.5 py-0.5 align-middle font-display text-sm leading-tight text-[#672331] sm:text-base">
+              full-stack
+            </span>{' '}
+            and{' '}
+            <span className="inline-flex translate-y-[-1px] items-center whitespace-nowrap border border-[#b72d40] bg-[#f7e8d2] px-1.5 py-0.5 align-middle font-display text-sm leading-tight text-[#672331] sm:text-base">
+              AI/ML
+            </span>
+            , and I love exploring{' '}
+            <span className="whitespace-nowrap">
+              how things work{' '}
+              <span className="inline-flex translate-y-[-1px] items-center whitespace-nowrap border border-[#b72d40] bg-[#f7e8d2] px-1.5 py-0.5 align-middle font-display text-sm leading-tight text-[#672331] sm:text-base">
+                behind the scenes
+              </span>
+            </span>
+            , because I get better by understanding what I can&apos;t see.
           </p>
 
-          <dl className="mt-7 grid border-y border-[#cda7a0] sm:grid-cols-2">
-            <div className="py-4 sm:pr-5">
-              <dt className="pixel-small-text font-display text-xs tracking-wide text-[#672331] sm:text-sm">
-                SCHOOL
-              </dt>
-              <dd className="mt-1 text-base font-semibold leading-6 sm:text-lg">
-                NU MOA
-              </dd>
-            </div>
-            <div className="border-t border-[#cda7a0] py-4 sm:border-l sm:border-t-0 sm:pl-5">
-              <dt className="pixel-small-text font-display text-xs tracking-wide text-[#672331] sm:text-sm">
-                SCHOLARSHIP
-              </dt>
-              <dd className="mt-1 text-base font-semibold leading-6 sm:text-lg">
-                DOST-SEI scholar
-              </dd>
-            </div>
-          </dl>
+          <ContactLinks className="mt-5" />
 
           <div className="mt-6">
             <h2 className="pixel-small-text font-display text-sm tracking-wide text-[#672331] sm:text-base">
               TECH STACK
             </h2>
-            <TechnologyList technologies={quickSignalTechnologies} variant="boot" />
+            <TechnologyList technologies={quickSignalTechnologies} />
           </div>
 
           <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
@@ -377,13 +468,14 @@ function BootScreen({
               ref={startButtonRef}
               type="button"
               onClick={onStart}
+              aria-describedby="start-keyboard-hint"
               className="pixel-button min-h-12 w-full px-7 py-3 font-display text-lg text-white transition-colors hover:bg-[#8e2638] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8e2638] sm:w-auto sm:text-xl motion-reduce:transition-none"
             >
               Press Start
             </button>
-            <p className="pixel-small-text text-sm leading-6 text-[#672331]">
-              Enter or Space to start
-            </p>
+            <span id="start-keyboard-hint" className="sr-only">
+              Press Enter or Space to start.
+            </span>
           </div>
         </div>
       </section>
