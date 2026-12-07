@@ -428,30 +428,17 @@ function BootScreen({
               </Fragment>
             ))}
           </h1>
-          <p className="mt-2 font-display text-lg text-[#672331] sm:text-xl">
-            Known as Tine
-          </p>
-          <p className="mt-5 max-w-[65ch] text-base leading-7 sm:text-lg">
-            2nd-year BSIT student at National University MOA and a DOST-SEI
-            Merit Scholar.
-          </p>
           <p className="mt-2 max-w-[65ch] text-base leading-7 sm:text-lg">
-            Currently learning{' '}
+            Hi! I&apos;m Tine, a 2nd-year BSIT student at National University MOA
+            and a DOST-SEI Merit Scholar, currently learning{' '}
             <span className="inline-flex translate-y-[-1px] items-center whitespace-nowrap border border-[#b72d40] bg-[#f7e8d2] px-1.5 py-0.5 align-middle font-display text-sm leading-tight text-[#672331] sm:text-base">
-              full-stack
+              AI/ML
             </span>{' '}
             and{' '}
             <span className="inline-flex translate-y-[-1px] items-center whitespace-nowrap border border-[#b72d40] bg-[#f7e8d2] px-1.5 py-0.5 align-middle font-display text-sm leading-tight text-[#672331] sm:text-base">
-              AI/ML
+              full-stack
             </span>
-            , and I love exploring{' '}
-            <span className="whitespace-nowrap">
-              how things work{' '}
-              <span className="inline-flex translate-y-[-1px] items-center whitespace-nowrap border border-[#b72d40] bg-[#f7e8d2] px-1.5 py-0.5 align-middle font-display text-sm leading-tight text-[#672331] sm:text-base">
-                behind the scenes
-              </span>
-            </span>
-            , because I get better by understanding what I can&apos;t see.
+            . I like figuring out how things work behind the scenes.
           </p>
 
           <ContactLinks className="mt-5" />
