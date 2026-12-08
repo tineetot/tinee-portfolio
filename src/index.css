@@ -383,7 +383,7 @@
 
 .boot-taskbar {
   position: fixed;
-  z-index: 11;
+  z-index: 13;
   right: 0;
   bottom: 0;
   left: 0;
@@ -500,9 +500,50 @@
   box-shadow: 8px 8px 0 var(--window-shadow);
 }
 
+.pixel-wallpaper > .welcome-window.boot-welcome-window--maximized {
+  position: fixed;
+  z-index: 12;
+  top: 0;
+  right: 0;
+  bottom: calc(56px * var(--welcome-scale));
+  left: 0;
+  display: flex;
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  flex-direction: column;
+  overflow: hidden;
+  border: 3px solid var(--window-frame);
+  zoom: 1;
+  box-shadow: none;
+}
+
+.boot-welcome-window--maximized .welcome-chrome,
+.boot-welcome-window--maximized .welcome-address {
+  flex: none;
+}
+
+.boot-welcome-window--maximized .boot-welcome-content {
+  display: flex;
+  width: min(100%, 860px);
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  margin-inline: auto;
+}
+
 .boot-pop-open {
   transform-origin: center;
   animation: boot-pop-open 240ms steps(4, end) both;
+}
+
+.pixel-wallpaper > .welcome-window.boot-minimizing {
+  z-index: 12;
+  transform-origin: center;
+  pointer-events: none;
+  animation: boot-minimize-window 200ms steps(4, end) forwards;
 }
 
 @keyframes boot-loading-fill {
@@ -520,6 +561,14 @@
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes boot-minimize-window {
+  to {
+    opacity: 0;
+    transform: translate(var(--minimize-x), var(--minimize-y))
+      scale(var(--minimize-scale));
   }
 }
 
@@ -917,6 +966,12 @@
     transform: none;
   }
 
+  .boot-minimizing {
+    animation: none;
+    opacity: 0;
+    transform: none;
+  }
+
   .boot-start-arrow {
     animation: none;
   }
@@ -931,6 +986,10 @@
 }
 
 @media (max-width: 639px) {
+  .welcome-chrome__control--maximize {
+    display: none;
+  }
+
   .boot-screen {
     padding: 80px 12px 72px;
   }

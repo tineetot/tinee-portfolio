@@ -459,7 +459,13 @@ function DesktopIconLayer({ selectedIcon, onSelect }) {
   )
 }
 
-function BootTaskbar({ isStarted, onOpenWelcome, welcomeTaskbarRef }) {
+function BootTaskbar({
+  windowState,
+  onOpenWelcome,
+  onToggleWelcome,
+  welcomeTaskbarRef,
+  startButtonRef,
+}) {
   const [clock, setClock] = useState(() => new Date())
 
   useEffect(() => {
@@ -471,6 +477,7 @@ function BootTaskbar({ isStarted, onOpenWelcome, welcomeTaskbarRef }) {
     <div className="boot-taskbar">
       <div className="boot-taskbar__left">
         <button
+          ref={startButtonRef}
           type="button"
           aria-label="Start"
           className="boot-taskbar__start"
@@ -479,17 +486,23 @@ function BootTaskbar({ isStarted, onOpenWelcome, welcomeTaskbarRef }) {
           <span className="boot-taskbar__play" aria-hidden="true" />
           <span>Start</span>
         </button>
-        <button
-          ref={welcomeTaskbarRef}
-          type="button"
-          aria-label="welcome.exe"
-          aria-pressed={!isStarted}
-          className="boot-taskbar__welcome"
-          onClick={onOpenWelcome}
-        >
-          <AboutIcon className="boot-taskbar__about-icon" />
-          <span>welcome.exe</span>
-        </button>
+        {windowState !== 'closed' && (
+          <button
+            ref={welcomeTaskbarRef}
+            type="button"
+            aria-label={
+              windowState === 'open'
+                ? 'Minimize welcome.exe'
+                : 'Restore welcome.exe'
+            }
+            aria-pressed={windowState === 'open'}
+            className="boot-taskbar__welcome"
+            onClick={onToggleWelcome}
+          >
+            <AboutIcon className="boot-taskbar__about-icon" />
+            <span>welcome.exe</span>
+          </button>
+        )}
       </div>
       <div className="boot-taskbar__tray">
         <span className="boot-taskbar__heart" aria-hidden="true">♥</span>
@@ -502,13 +515,46 @@ function BootTaskbar({ isStarted, onOpenWelcome, welcomeTaskbarRef }) {
 }
 
 const windowControlPaths = {
-  Minimize: 'M1 6h7v2H1z',
-  Maximize: 'M1 1h7v2H1zM1 3h1v5H1zM7 3h1v5H7zM1 7h7v1H1z',
-  Close:
-    'M1 1h1v1H1zM7 1h1v1H7zM2 2h1v1H2zM6 2h1v1H6zM3 3h1v1H3zM5 3h1v1H5zM4 4h1v1H4zM3 5h1v1H3zM5 5h1v1H5zM2 6h1v1H2zM6 6h1v1H6zM1 7h1v1H1zM7 7h1v1H7z',
+  minimize: {
+    path: 'M1 6h7v2H1z',
+    outlined: false,
+  },
+  maximize: {
+    path: 'M1 1h7v7H1z',
+    outlined: true,
+  },
+  restore: {
+    path: 'M3 1h5v5H3zM1 3h5v5H1z',
+    outlined: true,
+  },
+  close: {
+    path: 'M1 1h1v1H1zM7 1h1v1H7zM2 2h1v1H2zM6 2h1v1H6zM3 3h1v1H3zM5 3h1v1H5zM4 4h1v1H4zM3 5h1v1H3zM5 5h1v1H5zM2 6h1v1H2zM6 6h1v1H6zM1 7h1v1H1zM7 7h1v1H7z',
+    outlined: false,
+  },
 }
 
-function WelcomeChrome() {
+function WelcomeChrome({ isMaximized, onMinimize, onMaximize, onClose }) {
+  const controls = [
+    {
+      label: 'Minimize welcome window',
+      action: onMinimize,
+      icon: windowControlPaths.minimize,
+      className: 'minimize',
+    },
+    {
+      label: `${isMaximized ? 'Restore' : 'Maximize'} welcome window`,
+      action: onMaximize,
+      icon: isMaximized ? windowControlPaths.restore : windowControlPaths.maximize,
+      className: 'maximize',
+    },
+    {
+      label: 'Close welcome window',
+      action: onClose,
+      icon: windowControlPaths.close,
+      className: 'close',
+    },
+  ]
+
   return (
     <>
       <div className="welcome-chrome">
@@ -519,12 +565,13 @@ function WelcomeChrome() {
           <span>welcome.exe</span>
         </div>
         <div className="welcome-chrome__controls">
-          {Object.entries(windowControlPaths).map(([label, path]) => (
+          {controls.map(({ label, action, icon, className }) => (
             <button
-              key={label}
+              key={className}
               type="button"
               aria-label={label}
-              className={`welcome-chrome__control welcome-chrome__control--${label.toLowerCase()}`}
+              className={`welcome-chrome__control welcome-chrome__control--${className}`}
+              onClick={action}
             >
               <svg
                 aria-hidden="true"
@@ -533,7 +580,12 @@ function WelcomeChrome() {
                 shapeRendering="crispEdges"
                 className="welcome-chrome__control-icon"
               >
-                <path d={path} fill="currentColor" />
+                <path
+                  d={icon.path}
+                  fill={icon.outlined ? 'none' : 'currentColor'}
+                  stroke={icon.outlined ? 'currentColor' : 'none'}
+                  strokeWidth={icon.outlined ? 1 : undefined}
+                />
               </svg>
             </button>
           ))}
@@ -604,7 +656,16 @@ function BootScreen({
   onStart,
   onOpenWelcome,
   onSwitchToPlain,
+  windowState,
+  isMaximized,
+  minimizeTarget,
+  onMinimize,
+  onMaximize,
+  onClose,
+  onToggleWelcome,
   welcomeTaskbarRef,
+  startButtonRef,
+  welcomeWindowRef,
   welcomeTitleRef,
   animateWelcome,
   onWelcomeAnimationEnd,
@@ -644,15 +705,34 @@ function BootScreen({
       <ViewMasthead onSwitch={onSwitchToPlain} />
       <DesktopIconLayer selectedIcon={selectedIcon} onSelect={setSelectedIcon} />
 
-      {!isStarted && (
+      {windowState !== 'minimized' && windowState !== 'closed' && (
         <section
+          ref={welcomeWindowRef}
           aria-labelledby="welcome-title"
+          aria-hidden={windowState !== 'open'}
+          inert={windowState !== 'open'}
+          style={
+            minimizeTarget
+              ? {
+                  '--minimize-x': `${minimizeTarget.x}px`,
+                  '--minimize-y': `${minimizeTarget.y}px`,
+                  '--minimize-scale': String(minimizeTarget.scale),
+                }
+              : undefined
+          }
           className={`welcome-window boot-welcome-window w-[860px] border-2 border-white bg-[#fff8e9] text-[#352025] ${
+            isMaximized ? 'boot-welcome-window--maximized' : ''
+          } ${windowState === 'minimizing' ? 'boot-minimizing' : ''} ${
             animateWelcome ? 'boot-pop-open' : ''
           }`}
           onAnimationEnd={onWelcomeAnimationEnd}
         >
-          <WelcomeChrome />
+          <WelcomeChrome
+            isMaximized={isMaximized}
+            onMinimize={onMinimize}
+            onMaximize={onMaximize}
+            onClose={onClose}
+          />
           <div className="boot-welcome-content p-5 sm:p-8 lg:p-10">
             <h1
               ref={welcomeTitleRef}
@@ -714,9 +794,11 @@ function BootScreen({
         </section>
       )}
       <BootTaskbar
-        isStarted={isStarted}
+        windowState={windowState}
         onOpenWelcome={onOpenWelcome}
+        onToggleWelcome={onToggleWelcome}
         welcomeTaskbarRef={welcomeTaskbarRef}
+        startButtonRef={startButtonRef}
       />
     </main>
   )
@@ -729,9 +811,14 @@ function App() {
   const [animateWelcome, setAnimateWelcome] = useState(false)
   const [isStarted, setIsStarted] = useState(false)
   const [isPlain, setIsPlain] = useState(false)
+  const [windowState, setWindowState] = useState('open')
+  const [isMaximized, setIsMaximized] = useState(false)
+  const [minimizeTarget, setMinimizeTarget] = useState(null)
   const plainTitleRef = useRef(null)
   const welcomeTitleRef = useRef(null)
+  const welcomeWindowRef = useRef(null)
   const welcomeTaskbarRef = useRef(null)
+  const startButtonRef = useRef(null)
   const focusAfterTransitionRef = useRef(null)
 
   useEffect(() => {
@@ -767,21 +854,101 @@ function App() {
           : welcomeTitleRef.current
         : focusTarget === 'taskbar'
           ? welcomeTaskbarRef.current
-          : welcomeTitleRef.current
+          : focusTarget === 'start'
+            ? startButtonRef.current
+            : welcomeTitleRef.current
     nextFocus?.focus()
-  }, [isPlain, isStarted])
+  }, [isPlain, isStarted, windowState])
 
   function startDesktop() {
     focusAfterTransitionRef.current = 'taskbar'
     setAnimateWelcome(false)
     setIsStarted(true)
+    setIsMaximized(false)
+    setWindowState('minimized')
   }
 
   function openWelcome() {
-    if (!isStarted) return
+    if (windowState === 'open') return
     focusAfterTransitionRef.current = 'welcome'
+    setIsMaximized(false)
+    setMinimizeTarget(null)
     setAnimateWelcome(true)
-    setIsStarted(false)
+    setWindowState('open')
+  }
+
+  function minimizeWelcome() {
+    if (windowState !== 'open') return
+
+    const welcomeWindow = welcomeWindowRef.current
+    const taskbarTab = welcomeTaskbarRef.current
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+
+    focusAfterTransitionRef.current = 'taskbar'
+    setAnimateWelcome(false)
+    if (!welcomeWindow || !taskbarTab || reducedMotion) {
+      setMinimizeTarget(null)
+      setIsStarted(true)
+      setWindowState('minimized')
+      return
+    }
+
+    const windowBounds = welcomeWindow.getBoundingClientRect()
+    const taskbarBounds = taskbarTab.getBoundingClientRect()
+    const windowZoom = Number.parseFloat(
+      window.getComputedStyle(welcomeWindow).zoom,
+    ) || 1
+    const scale = Math.max(
+      0.05,
+      Math.min(
+        taskbarBounds.width / windowBounds.width,
+        taskbarBounds.height / windowBounds.height,
+      ),
+    )
+
+    setMinimizeTarget({
+      x:
+        (taskbarBounds.left +
+          taskbarBounds.width / 2 -
+          (windowBounds.left + windowBounds.width / 2)) /
+        windowZoom,
+      y:
+        (taskbarBounds.top +
+          taskbarBounds.height / 2 -
+          (windowBounds.top + windowBounds.height / 2)) /
+        windowZoom,
+      scale,
+    })
+    setWindowState('minimizing')
+  }
+
+  function toggleTaskbarWelcome() {
+    if (windowState === 'open') {
+      minimizeWelcome()
+      return
+    }
+
+    focusAfterTransitionRef.current = 'welcome'
+    setIsStarted(true)
+    setMinimizeTarget(null)
+    setAnimateWelcome(true)
+    setWindowState('open')
+  }
+
+  function closeWelcome() {
+    focusAfterTransitionRef.current = 'start'
+    setAnimateWelcome(false)
+    setMinimizeTarget(null)
+    setIsStarted(true)
+    setIsMaximized(false)
+    setWindowState('closed')
+  }
+
+  function toggleMaximized() {
+    setIsMaximized((current) => !current)
+    setAnimateWelcome(false)
   }
 
   function switchToPlain() {
@@ -794,6 +961,10 @@ function App() {
     focusAfterTransitionRef.current = 'heading'
     setIsStarted(false)
     setIsPlain(false)
+    setIsMaximized(false)
+    setMinimizeTarget(null)
+    setAnimateWelcome(false)
+    setWindowState('open')
   }
 
   if (isLoading) return <BootLoader />
@@ -812,11 +983,29 @@ function App() {
           onStart={startDesktop}
           onOpenWelcome={openWelcome}
           onSwitchToPlain={switchToPlain}
+          windowState={windowState}
+          isMaximized={isMaximized}
+          minimizeTarget={minimizeTarget}
+          onMinimize={minimizeWelcome}
+          onMaximize={toggleMaximized}
+          onClose={closeWelcome}
+          onToggleWelcome={toggleTaskbarWelcome}
           welcomeTaskbarRef={welcomeTaskbarRef}
+          startButtonRef={startButtonRef}
+          welcomeWindowRef={welcomeWindowRef}
           welcomeTitleRef={welcomeTitleRef}
           animateWelcome={animateWelcome}
           onWelcomeAnimationEnd={(event) => {
-            if (event.target === event.currentTarget) setAnimateWelcome(false)
+            if (event.target !== event.currentTarget) return
+            if (event.animationName === 'boot-pop-open') {
+              setAnimateWelcome(false)
+            } else if (event.animationName === 'boot-minimize-window') {
+              setWindowState((current) =>
+                current === 'minimizing' ? 'minimized' : current,
+              )
+              setIsStarted(true)
+              setMinimizeTarget(null)
+            }
           }}
         />
       )}
