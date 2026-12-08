@@ -633,11 +633,34 @@ function PixelSky() {
   )
 }
 
+function BootLoader() {
+  return (
+    <main
+      className="boot-loading-screen pixel-wallpaper relative flex min-h-svh items-center justify-center"
+      aria-label="Loading portfolio"
+    >
+      <PixelSky />
+      <div className="boot-loading-box" role="status" aria-live="polite">
+        <span>Loading...</span>
+        <div className="boot-loading-bar" aria-hidden="true">
+          <div className="boot-loading-bar__fill">
+            {Array.from({ length: 10 }, (_, index) => (
+              <span key={index} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </main>
+  )
+}
+
 function BootScreen({
   onStart,
   onSwitchToPlain,
   startButtonRef,
   welcomeTitleRef,
+  animateWelcome,
+  onWelcomeAnimationEnd,
 }) {
   const bootScreenRef = useRef(null)
   const [selectedIcon, setSelectedIcon] = useState(null)
@@ -674,7 +697,10 @@ function BootScreen({
 
       <section
         aria-labelledby="welcome-title"
-        className="welcome-window boot-welcome-window w-[860px] border-2 border-white bg-[#fff8e9] text-[#352025]"
+        className={`welcome-window boot-welcome-window w-[860px] border-2 border-white bg-[#fff8e9] text-[#352025] ${
+          animateWelcome ? 'boot-pop-open' : ''
+        }`}
+        onAnimationEnd={onWelcomeAnimationEnd}
       >
         <WelcomeChrome />
         <div className="boot-welcome-content p-5 sm:p-8 lg:p-10">
@@ -754,7 +780,7 @@ function DesktopPlaceholder({ onReturn, onSwitchToPlain, desktopRef }) {
       <PixelSky />
       <ViewMasthead onSwitch={onSwitchToPlain} />
 
-      <section className="welcome-window w-full max-w-2xl border-2 border-white bg-[#fff8e9] text-[#352025]">
+      <section className="welcome-window desktop-placeholder-window w-full max-w-2xl border-2 border-white bg-[#fff8e9] text-[#352025]">
         <WindowBar title="DESKTOP" />
         <div className="grid min-h-[min(60svh,30rem)] place-content-center px-6 py-12 text-center sm:px-10">
           <span
@@ -784,6 +810,10 @@ function DesktopPlaceholder({ onReturn, onSwitchToPlain, desktopRef }) {
 }
 
 function App() {
+  const [isLoading, setIsLoading] = useState(
+    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const [animateWelcome, setAnimateWelcome] = useState(false)
   const [isStarted, setIsStarted] = useState(false)
   const [isPlain, setIsPlain] = useState(false)
   const desktopRef = useRef(null)
@@ -791,6 +821,27 @@ function App() {
   const plainTitleRef = useRef(null)
   const welcomeTitleRef = useRef(null)
   const focusAfterTransitionRef = useRef(null)
+
+  useEffect(() => {
+    if (!isLoading) return
+
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const timeoutId = window.setTimeout(() => {
+      setIsLoading(false)
+      setAnimateWelcome(true)
+    }, 900)
+    const handleReducedMotionChange = (event) => {
+      if (!event.matches) return
+      window.clearTimeout(timeoutId)
+      setIsLoading(false)
+    }
+
+    reducedMotionQuery.addEventListener('change', handleReducedMotionChange)
+    return () => {
+      window.clearTimeout(timeoutId)
+      reducedMotionQuery.removeEventListener('change', handleReducedMotionChange)
+    }
+  }, [isLoading])
 
   useEffect(() => {
     const focusTarget = focusAfterTransitionRef.current
@@ -819,6 +870,7 @@ function App() {
   }
 
   function switchToPlain() {
+    setAnimateWelcome(false)
     focusAfterTransitionRef.current = 'heading'
     setIsPlain(true)
   }
@@ -828,6 +880,8 @@ function App() {
     setIsStarted(false)
     setIsPlain(false)
   }
+
+  if (isLoading) return <BootLoader />
 
   return (
     <>
@@ -849,6 +903,10 @@ function App() {
           onSwitchToPlain={switchToPlain}
           startButtonRef={startButtonRef}
           welcomeTitleRef={welcomeTitleRef}
+          animateWelcome={animateWelcome}
+          onWelcomeAnimationEnd={(event) => {
+            if (event.target === event.currentTarget) setAnimateWelcome(false)
+          }}
         />
       )}
     </>
