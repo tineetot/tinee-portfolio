@@ -95,7 +95,7 @@ The palette is cherry-red, cream, burgundy, and warm white, with ochre and signa
 - **Amber Signal**: Small warning-like window-tray indicator (`peach`).
 
 ### Interactive Pixel Sky
-The interactive wallpaper uses the bundled `src/assets/sky/sky-red.jpg` pixel-art image (785 × 442). `PixelSky` renders it full-bleed with `cover`, pixelated resampling, and a 65% vertical position to keep the lumpy horizon in view. It appears behind the welcome and desktop content only, with no opacity, no pointer input, and hidden from assistive technology. Plain view remains ivory; the cursor-spark canvas stays above the sky.
+The interactive wallpaper uses the bundled `src/assets/sky/sky-red.jpg` pixel-art image (785 × 442). `PixelSky` renders it full-bleed with `cover`, pixelated resampling, and a 65% vertical position to keep the lumpy horizon in view. It appears behind the welcome and desktop content only, with no opacity, no pointer input, and hidden from assistive technology. Plain view remains ivory; the cherry-boop layer stays above the sky.
 
 ### Tertiary
 - **Caret Coral**: The empty-desktop blinking cursor (`caret`).
@@ -130,7 +130,7 @@ The display face gives headings and controls a compact, soft-pixel voice. Nunito
 
 The welcome name's visual letters respond individually to fine-pointer hover and keyboard focus with a slight in-place scale and signal-red color, using stepped transitions. The heading remains one accessible name. Buttons, chips, and compact labels use color-only feedback. Hover is never required to discover information, and reduced-motion settings remove movement and transitions.
 
-**The Cursor-Spark Rule.** In interactive view only, a fine-hover mouse may leave a brief, capped trail of small peach, signal-red, and ivory pixels. Never show it for touch, reduced motion, or plain view.
+**The Cherry-Boop Rule.** In interactive view only, a left mouse click briefly pops a pixel-art cherry and four peach pixels at the click point. Cap the effect at five concurrent boops; never show it for touch, keyboard, reduced motion, or plain view.
 
 ## Layout
 
