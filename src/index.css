@@ -51,6 +51,23 @@
 
 @layer base {
   :root {
+    --window-frame: #5A1422;
+    --window-shadow: #5E1423;
+    --name-text: #A81F35;
+    --intro-text: #3B1A22;
+    --chip-background: #FBE3D6;
+    --chip-border: #C0283D;
+    --chip-text: #5A1422;
+    --contact-background: #FFF7E6;
+    --contact-text: #5A1422;
+    --icon-color: #C0283D;
+    --tech-label-color: #A81F35;
+    --tech-text-color: #5A1422;
+    --focus-outline: #5A1422;
+    --hover-light: #F8D9C4;
+    --switch-hover-background: #762132;
+    --start-hover-background: #A81F35;
+
     font-family: var(--font-sans);
     color: #352025;
     background: #fff8e9;
@@ -184,6 +201,109 @@
 
 .welcome-window {
   box-shadow: 0 18px 48px #57152245;
+}
+
+.boot-welcome-window {
+  border: 3px solid var(--window-frame);
+  box-shadow: 8px 8px 0 var(--window-shadow);
+}
+
+.boot-welcome-window .welcome-name {
+  color: var(--name-text);
+}
+
+.boot-welcome-window .boot-welcome-content > p {
+  color: var(--intro-text);
+}
+
+.boot-welcome-window .boot-intro-chip {
+  border-color: var(--chip-border);
+  background: var(--chip-background);
+  color: var(--chip-text);
+}
+
+.boot-welcome-window nav[aria-label="Contact links"] a {
+  border-color: var(--chip-border);
+  background: var(--contact-background);
+  color: var(--contact-text);
+}
+
+.boot-welcome-window nav[aria-label="Contact links"] a svg {
+  color: var(--icon-color);
+}
+
+.boot-welcome-window nav[aria-label="Contact links"] a:hover {
+  border-color: var(--chip-border) !important;
+  background: var(--hover-light) !important;
+}
+
+.boot-welcome-window nav[aria-label="Contact links"] a:focus-visible {
+  outline: 2px solid var(--focus-outline) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+.boot-welcome-window .boot-welcome-content h2 {
+  color: var(--tech-label-color);
+}
+
+.boot-welcome-window ul[aria-label="Technology stack"] li {
+  color: var(--tech-text-color);
+}
+
+.boot-welcome-window ul[aria-label="Technology stack"] svg {
+  color: var(--icon-color);
+}
+
+.boot-screen .pixel-small-text--on-dark:hover,
+.boot-screen .pixel-small-text--on-dark:focus-visible {
+  color: var(--hover-light) !important;
+}
+
+.boot-screen .masthead-switch:hover,
+.boot-screen .masthead-switch:focus-visible {
+  background: var(--switch-hover-background) !important;
+  color: var(--hover-light) !important;
+}
+
+.boot-welcome-window .pixel-button:hover {
+  background: var(--start-hover-background) !important;
+  color: var(--hover-light) !important;
+}
+
+.boot-screen .boot-welcome-window button.pixel-button:focus-visible {
+  background-color: var(--start-hover-background) !important;
+  color: var(--hover-light) !important;
+}
+
+.boot-start-arrow {
+  width: 0;
+  height: 0;
+  flex: none;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-left: 16px solid var(--contact-background);
+  animation: boot-start-arrow-blink 1s steps(1) infinite;
+}
+
+.boot-welcome-window .pixel-button {
+  display: inline-flex;
+  width: 182px;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+
+.boot-welcome-window .pixel-button:hover .boot-start-arrow,
+.boot-welcome-window .pixel-button:focus-visible .boot-start-arrow {
+  border-left-color: var(--hover-light) !important;
+}
+
+@keyframes boot-start-arrow-blink {
+  50% {
+    visibility: hidden;
+  }
 }
 
 .welcome-chrome {
@@ -448,6 +568,10 @@
     animation: none;
   }
 
+  .boot-start-arrow {
+    animation: none;
+  }
+
   .welcome-address__cursor {
     animation: none;
   }
@@ -497,6 +621,7 @@
   }
 
   .boot-welcome-content .pixel-button {
+    width: 100%;
     height: 56px;
     min-height: 56px;
   }

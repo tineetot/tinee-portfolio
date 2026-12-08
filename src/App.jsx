@@ -556,11 +556,11 @@ function BootScreen({
           <p className="mt-2 max-w-[65ch] text-base leading-7 sm:text-lg">
             Hi! I&apos;m Tine, a 2nd-year BSIT student at National University MOA
             and a DOST-SEI Merit Scholar, currently learning{' '}
-            <span className="inline-flex translate-y-[-1px] items-center whitespace-nowrap border border-[#b72d40] bg-[#f7e8d2] px-1.5 py-0.5 align-middle font-display text-sm leading-tight text-[#672331] sm:text-base">
+            <span className="boot-intro-chip inline-flex translate-y-[-1px] items-center whitespace-nowrap border border-[#b72d40] bg-[#f7e8d2] px-1.5 py-0.5 align-middle font-display text-sm leading-tight text-[#672331] sm:text-base">
               AI/ML
             </span>{' '}
             and{' '}
-            <span className="inline-flex translate-y-[-1px] items-center whitespace-nowrap border border-[#b72d40] bg-[#f7e8d2] px-1.5 py-0.5 align-middle font-display text-sm leading-tight text-[#672331] sm:text-base">
+            <span className="boot-intro-chip inline-flex translate-y-[-1px] items-center whitespace-nowrap border border-[#b72d40] bg-[#f7e8d2] px-1.5 py-0.5 align-middle font-display text-sm leading-tight text-[#672331] sm:text-base">
               full-stack
             </span>
             . I like figuring out how things work behind the scenes.
@@ -583,6 +583,7 @@ function BootScreen({
               aria-describedby="start-keyboard-hint"
               className="pixel-button min-h-12 w-full px-7 py-3 font-display text-lg text-white transition-colors hover:bg-[#8e2638] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8e2638] sm:w-auto sm:text-xl motion-reduce:transition-none"
             >
+              <span className="boot-start-arrow" aria-hidden="true" />
               Press Start
             </button>
             <span id="start-keyboard-hint" className="sr-only">
