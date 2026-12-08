@@ -185,6 +185,163 @@
   padding-bottom: calc(56px * var(--welcome-scale));
 }
 
+.desktop-icon-layer {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.desktop-icon {
+  position: absolute;
+  display: flex;
+  width: calc(112px * var(--welcome-scale));
+  flex-direction: column;
+  align-items: center;
+  gap: calc(4px * var(--welcome-scale));
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #fff7e6;
+  cursor: pointer;
+  font-family: var(--font-display);
+  pointer-events: auto;
+}
+
+.desktop-icon--left {
+  left: calc(64px * var(--welcome-scale));
+}
+
+.desktop-icon--right {
+  right: calc(64px * var(--welcome-scale));
+}
+
+.desktop-icon__art {
+  display: block;
+  width: calc(64px * var(--welcome-scale));
+  height: calc(64px * var(--welcome-scale));
+  flex: none;
+  filter:
+    drop-shadow(calc(4px * var(--welcome-scale)) calc(4px * var(--welcome-scale)) 0 #5e1423)
+    drop-shadow(calc(4px * var(--welcome-scale)) 0 0 #5a1422)
+    drop-shadow(calc(-4px * var(--welcome-scale)) 0 0 #5a1422)
+    drop-shadow(0 calc(4px * var(--welcome-scale)) 0 #5a1422)
+    drop-shadow(0 calc(-4px * var(--welcome-scale)) 0 #5a1422);
+  transition: transform 150ms steps(2);
+}
+
+.desktop-icon__label {
+  border: 0;
+  background: #5e1423;
+  padding: calc(2px * var(--welcome-scale)) calc(8px * var(--welcome-scale));
+  color: #fff7e6;
+  font-size: calc(15px * var(--welcome-scale));
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.desktop-icon[aria-pressed="true"] .desktop-icon__label {
+  color: #c0283d;
+  outline: calc(2px * var(--welcome-scale)) dotted #fff7e6;
+}
+
+.desktop-icon:focus-visible {
+  outline: calc(2px * var(--welcome-scale)) solid #fff7e6;
+  outline-offset: calc(4px * var(--welcome-scale));
+}
+
+.boot-taskbar {
+  position: fixed;
+  z-index: 11;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(56px * var(--welcome-scale));
+  align-items: center;
+  justify-content: space-between;
+  border-top: calc(3px * var(--welcome-scale)) solid #5a1422;
+  background: #f8d9c4;
+  padding: 0 calc(10px * var(--welcome-scale));
+  font-family: var(--font-display);
+}
+
+.boot-taskbar__left {
+  display: flex;
+  align-items: center;
+  gap: calc(8px * var(--welcome-scale));
+}
+
+.boot-taskbar__start,
+.boot-taskbar__welcome {
+  display: inline-flex;
+  box-sizing: border-box;
+  min-height: calc(36px * var(--welcome-scale));
+  align-items: center;
+  justify-content: center;
+  gap: calc(8px * var(--welcome-scale));
+  border: calc(2px * var(--welcome-scale)) solid #5a1422;
+  padding: 0 calc(12px * var(--welcome-scale));
+  font-family: var(--font-display);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.boot-taskbar__start {
+  background: #c0283d;
+  box-shadow: calc(3px * var(--welcome-scale)) calc(3px * var(--welcome-scale)) 0 #5a1422;
+  color: #fff7e6;
+  font-size: calc(17px * var(--welcome-scale));
+}
+
+.boot-taskbar__play {
+  width: 0;
+  height: 0;
+  border-top: calc(5px * var(--welcome-scale)) solid transparent;
+  border-bottom: calc(5px * var(--welcome-scale)) solid transparent;
+  border-left: calc(8px * var(--welcome-scale)) solid currentColor;
+}
+
+.boot-taskbar__welcome {
+  background: #fff7e6;
+  box-shadow:
+    inset calc(3px * var(--welcome-scale)) calc(3px * var(--welcome-scale)) 0 #e7b9a8;
+  color: #5a1422;
+  font-size: calc(15px * var(--welcome-scale));
+}
+
+.boot-taskbar__about-icon {
+  display: block;
+  width: calc(16px * var(--welcome-scale));
+  height: calc(16px * var(--welcome-scale));
+  flex: none;
+}
+
+.boot-taskbar__tray {
+  display: flex;
+  min-height: calc(36px * var(--welcome-scale));
+  align-items: center;
+  gap: calc(12px * var(--welcome-scale));
+  border: calc(2px * var(--welcome-scale)) solid #5a1422;
+  background: #fff7e6;
+  padding: 0 calc(12px * var(--welcome-scale));
+  color: #5a1422;
+  font-size: calc(15px * var(--welcome-scale));
+  line-height: 1;
+}
+
+.boot-taskbar__heart {
+  color: #c0283d;
+}
+
+.boot-taskbar button:focus-visible {
+  outline: calc(2px * var(--welcome-scale)) solid #fff7e6;
+  outline-offset: calc(2px * var(--welcome-scale));
+}
+
 .boot-welcome-window {
   zoom: var(--welcome-scale);
   max-width: none;
@@ -483,6 +640,10 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .desktop-icon:hover .desktop-icon__art {
+    transform: translateY(calc(-5px * var(--welcome-scale)));
+  }
+
   .welcome-name__letter:hover {
     color: #f25563;
     transform: scale(1.06);
@@ -549,6 +710,12 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     scroll-behavior: auto;
+  }
+
+  .desktop-icon__art,
+  .desktop-icon:hover .desktop-icon__art {
+    transform: none;
+    transition: none;
   }
 
   .welcome-name__letter,

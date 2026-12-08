@@ -380,7 +380,7 @@ function WindowBar({ title }) {
   )
 }
 
-function AboutIcon() {
+function AboutIcon({ className = 'welcome-chrome__about-icon' }) {
   const pixels = [
     [4, 1, 8, 1, '#3B1A22'],
     [3, 2, 10, 2, '#3B1A22'],
@@ -405,12 +405,154 @@ function AboutIcon() {
       focusable="false"
       viewBox="0 0 16 16"
       shapeRendering="crispEdges"
-      className="welcome-chrome__about-icon"
+      className={className}
     >
       {pixels.map(([x, y, width, height, fill], index) => (
         <rect key={index} x={x} y={y} width={width} height={height} fill={fill} />
       ))}
     </svg>
+  )
+}
+
+const desktopShortcutArt = {
+  Projects: {
+    rects: [
+      [1, 3, 6, 2, '#E09A2D'],
+      [1, 5, 14, 9, '#E09A2D'],
+      [1, 7, 14, 7, '#F7C65F'],
+      [1, 7, 14, 1, '#FFE9A8'],
+      [5, 9, 1, 2, '#5A1422'],
+      [10, 9, 1, 2, '#5A1422'],
+      [7, 11, 2, 1, '#5A1422'],
+    ],
+    paths: [{ d: 'M1 3h6l2 2h6v9H1z', fill: 'none', stroke: '#5A1422' }],
+  },
+  Experience: {
+    rects: [
+      [6, 1, 4, 1, '#5A1422'],
+      [5, 2, 6, 2, '#5A1422'],
+      [4, 3, 8, 2, '#5A1422'],
+      [2, 5, 12, 9, '#5A1422'],
+      [3, 6, 10, 7, '#C0283D'],
+      [7, 8, 2, 3, '#E09A2D'],
+    ],
+    paths: [{ d: 'M2 5h12v8H2zM6 4V2h4v2', fill: 'none', stroke: '#5A1422' }],
+  },
+  Communities: {
+    details: [
+      [4, 5, 1, 1, '#5A1422'],
+      [7, 5, 1, 1, '#5A1422'],
+      [10, 5, 1, 1, '#5A1422'],
+      [8, 9, 1, 1, '#5A1422'],
+      [11, 9, 1, 1, '#5A1422'],
+    ],
+    paths: [
+      { d: 'M2 2h10v7H7l-3 3V9H2z', fill: '#5A1422' },
+      { d: 'M3 3h8v5H6l-2 2V8H3z', fill: '#FFF7E6' },
+      { d: 'M6 6h9v7h-3l-2 2v-2H6z', fill: '#5A1422' },
+      { d: 'M7 7h7v5h-3l-1 1v-1H7z', fill: '#F4A3A8' },
+    ],
+  },
+  Contact: {
+    rects: [
+      [1, 4, 14, 9, '#5A1422'],
+      [2, 5, 12, 7, '#FFF7E6'],
+    ],
+    paths: [{ d: 'm2 5 6 5 6-5', fill: 'none', stroke: '#C0283D' }],
+  },
+}
+
+function DesktopShortcutIcon({ name }) {
+  if (name === 'About') {
+    return <AboutIcon className="desktop-icon__art" />
+  }
+
+  const { rects, paths, details } = desktopShortcutArt[name]
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 16 16"
+      shapeRendering="crispEdges"
+      className="desktop-icon__art"
+    >
+      {rects?.map(([x, y, width, height, fill], index) => (
+        <rect key={`rect-${index}`} x={x} y={y} width={width} height={height} fill={fill} />
+      ))}
+      {paths.map(({ d, fill, stroke }, index) => (
+        <path
+          key={`path-${index}`}
+          d={d}
+          fill={fill}
+          stroke={stroke}
+          strokeWidth={stroke ? 1 : undefined}
+        />
+      ))}
+      {details?.map(([x, y, width, height, fill], index) => (
+        <rect key={`detail-${index}`} x={x} y={y} width={width} height={height} fill={fill} />
+      ))}
+    </svg>
+  )
+}
+
+function DesktopIconLayer({ selectedIcon, onSelect }) {
+  const shortcuts = [
+    { name: 'About', side: 'left', top: 120 },
+    { name: 'Projects', side: 'left', top: 250 },
+    { name: 'Experience', side: 'left', top: 380 },
+    { name: 'Communities', side: 'right', top: 120 },
+    { name: 'Contact', side: 'right', top: 250 },
+  ]
+
+  return (
+    <div className="desktop-icon-layer" role="group" aria-label="Desktop icons">
+      {shortcuts.map(({ name, side, top }) => (
+        <button
+          key={name}
+          type="button"
+          aria-pressed={selectedIcon === name}
+          className={`desktop-icon desktop-icon--${side}`}
+          style={{ top: `calc(${top}px * var(--welcome-scale))` }}
+          onClick={(event) => {
+            event.stopPropagation()
+            onSelect(name)
+          }}
+        >
+          <DesktopShortcutIcon name={name} />
+          <span className="desktop-icon__label">{name}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function BootTaskbar() {
+  const [clock, setClock] = useState(() => new Date())
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => setClock(new Date()), 20000)
+    return () => window.clearInterval(intervalId)
+  }, [])
+
+  return (
+    <div className="boot-taskbar">
+      <div className="boot-taskbar__left">
+        <button type="button" aria-label="Start" className="boot-taskbar__start">
+          <span className="boot-taskbar__play" aria-hidden="true" />
+          <span>Start</span>
+        </button>
+        <button type="button" aria-label="welcome.exe" className="boot-taskbar__welcome">
+          <AboutIcon className="boot-taskbar__about-icon" />
+          <span>welcome.exe</span>
+        </button>
+      </div>
+      <div className="boot-taskbar__tray">
+        <span className="boot-taskbar__heart" aria-hidden="true">♥</span>
+        <time dateTime={clock.toISOString()}>
+          {clock.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+        </time>
+      </div>
+    </div>
   )
 }
 
@@ -498,6 +640,7 @@ function BootScreen({
   welcomeTitleRef,
 }) {
   const bootScreenRef = useRef(null)
+  const [selectedIcon, setSelectedIcon] = useState(null)
 
   useLayoutEffect(() => {
     const bootScreen = bootScreenRef.current
@@ -523,9 +666,11 @@ function BootScreen({
     <main
       ref={bootScreenRef}
       className="boot-screen pixel-wallpaper relative flex min-h-svh items-center justify-center px-4 pb-10 pt-20 sm:px-8 sm:pb-14"
+      onClick={() => setSelectedIcon(null)}
     >
       <PixelSky />
       <ViewMasthead onSwitch={onSwitchToPlain} />
+      <DesktopIconLayer selectedIcon={selectedIcon} onSelect={setSelectedIcon} />
 
       <section
         aria-labelledby="welcome-title"
@@ -592,6 +737,7 @@ function BootScreen({
           </div>
         </div>
       </section>
+      <BootTaskbar />
     </main>
   )
 }
