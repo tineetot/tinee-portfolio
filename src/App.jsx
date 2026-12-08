@@ -381,6 +381,107 @@ function WindowBar({ title }) {
   )
 }
 
+function AboutIcon() {
+  const pixels = [
+    [4, 1, 8, 1, '#3B1A22'],
+    [3, 2, 10, 2, '#3B1A22'],
+    [2, 3, 2, 8, '#3B1A22'],
+    [12, 3, 2, 8, '#3B1A22'],
+    [4, 4, 8, 7, '#F8D9C4'],
+    [5, 6, 1, 2, '#3B1A22'],
+    [10, 6, 1, 2, '#3B1A22'],
+    [4, 8, 2, 1, '#F4A3A8'],
+    [10, 8, 2, 1, '#F4A3A8'],
+    [7, 9, 2, 1, '#C0283D'],
+    [6, 11, 4, 1, '#F8D9C4'],
+    [3, 12, 10, 3, '#C0283D'],
+    [6, 12, 4, 1, '#FFF7E6'],
+    [11, 1, 3, 2, '#C0283D'],
+    [12, 0, 1, 1, '#C0283D'],
+  ]
+
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 16 16"
+      shapeRendering="crispEdges"
+      className="welcome-chrome__about-icon"
+    >
+      {pixels.map(([x, y, width, height, fill], index) => (
+        <rect key={index} x={x} y={y} width={width} height={height} fill={fill} />
+      ))}
+    </svg>
+  )
+}
+
+const windowControlPaths = {
+  Minimize: 'M1 6h7v2H1z',
+  Maximize: 'M1 1h7v2H1zM1 3h1v5H1zM7 3h1v5H7zM1 7h7v1H1z',
+  Close:
+    'M1 1h1v1H1zM7 1h1v1H7zM2 2h1v1H2zM6 2h1v1H6zM3 3h1v1H3zM5 3h1v1H5zM4 4h1v1H4zM3 5h1v1H3zM5 5h1v1H5zM2 6h1v1H2zM6 6h1v1H6zM1 7h1v1H1zM7 7h1v1H7z',
+}
+
+function WelcomeChrome() {
+  return (
+    <>
+      <div className="welcome-chrome">
+        <div className="welcome-chrome__title">
+          <span className="welcome-chrome__about-frame">
+            <AboutIcon />
+          </span>
+          <span>welcome.exe</span>
+        </div>
+        <div className="welcome-chrome__controls">
+          {Object.entries(windowControlPaths).map(([label, path]) => (
+            <button
+              key={label}
+              type="button"
+              aria-label={label}
+              className={`welcome-chrome__control welcome-chrome__control--${label.toLowerCase()}`}
+            >
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 9 9"
+                shapeRendering="crispEdges"
+                className="welcome-chrome__control-icon"
+              >
+                <path d={path} fill="currentColor" />
+              </svg>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="welcome-address" aria-hidden="true">
+        <button type="button" tabIndex="-1" className="welcome-address__button">
+          <span className="welcome-address__arrow welcome-address__arrow--back" />
+        </button>
+        <button type="button" tabIndex="-1" className="welcome-address__button">
+          <span className="welcome-address__arrow welcome-address__arrow--forward" />
+        </button>
+        <div className="welcome-address__field">
+          <span>pocket://tine/welcome</span>
+          <span className="welcome-address__cursor">_</span>
+        </div>
+        <button type="button" tabIndex="-1" className="welcome-address__button welcome-address__star">
+          <svg
+            aria-hidden="true"
+            focusable="false"
+            viewBox="0 0 16 16"
+            shapeRendering="crispEdges"
+          >
+            <path
+              d="M8 1 9.7 5.5 15 5.5 10.8 8.7 12.5 14 8 10.5 3.5 14 5.2 8.7 1 5.5 6.3 5.5Z"
+              fill="#C0283D"
+            />
+          </svg>
+        </button>
+      </div>
+    </>
+  )
+}
+
 function PixelSky() {
   return (
     <div
@@ -406,7 +507,7 @@ function BootScreen({
         aria-labelledby="welcome-title"
         className="welcome-window w-full max-w-3xl border-2 border-white bg-[#fff8e9] text-[#352025]"
       >
-        <WindowBar title="WELCOME" />
+        <WelcomeChrome />
         <div className="p-5 sm:p-8 lg:p-10">
           <h1
             ref={welcomeTitleRef}
