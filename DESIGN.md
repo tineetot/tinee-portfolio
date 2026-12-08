@@ -15,7 +15,6 @@ colors:
   plain-divider: "#d9b8ad"
   peach: "#f2bb68"
   signal-red: "#f25563"
-  caret: "#d64050"
 typography:
   display:
     fontFamily: "Pixelify Sans, sans-serif"
@@ -97,9 +96,6 @@ The palette is cherry-red, cream, burgundy, and warm white, with ochre and signa
 ### Interactive Pixel Sky
 The interactive wallpaper uses the bundled `src/assets/sky/sky-red.jpg` pixel-art image (785 × 442). `PixelSky` renders it full-bleed with `cover`, pixelated resampling, and a 65% vertical position to keep the lumpy horizon in view. It appears behind the welcome and desktop content only, with no opacity, no pointer input, and hidden from assistive technology. Plain view remains ivory; the cherry-boop layer stays above the sky.
 
-### Tertiary
-- **Caret Coral**: The empty-desktop blinking cursor (`caret`).
-
 ### Neutral
 - **Ivory Paper**: Welcome, plain-view, and chip surfaces (`surface`).
 - **Titlebar Cream**: Window-bar surface (`titlebar`).
@@ -134,7 +130,7 @@ The welcome name's visual letters respond individually to fine-pointer hover and
 
 ## Layout
 
-The desktop is a full-viewport field. On each scrolling main section, the masthead is positioned at the top of that section with `position: absolute`: 16px from the horizontal edges and 16px from the top, expanding to 32px horizontally and 24px from the top at desktop widths. It is not `position: fixed`. The welcome window is centered in the remaining space. Desktop content uses a 768px maximum for the welcome window; the desktop placeholder uses a 672px maximum and its body height is `min(60svh, 30rem)`. Plain mode is its own full-height ivory view with a 768px reading column.
+The desktop is a full-viewport field. On each scrolling main section, the masthead is positioned at the top of that section with `position: absolute`: 16px from the horizontal edges and 16px from the top, expanding to 32px horizontally and 24px from the top at desktop widths. It is not `position: fixed`. The welcome window is centered in the remaining space. When it closes, the sky, masthead, desktop icons, and taskbar stay in place. On phones, the icons form a centered grid above the bottom taskbar. Plain mode is its own full-height ivory view with a 768px reading column.
 
 On small screens, the masthead stays at the top of each mode, the window uses 16px side gutters, and data columns become stacked rows. Only the combined compact-screen rule (`max-width: 640px` and `max-height: 700px`) further reduces the boot screen's top and bottom padding and interior spacing; a width-only or height-only viewport does not activate that reduction. The same scroll surface uses a cream 10px-wide track and a 10px square thumb with a boot-wine rest state and a pressed-oxblood hover state.
 
@@ -179,7 +175,7 @@ Thin 1px–2px borders carry most form boundaries. The window bar uses a 2px low
 - **Corner Style:** Square (`0px`).
 - **Welcome Window:** Ivory surface, 2px white outer edge, 2px window-border lower chrome, diffuse lift shadow.
 - **Window Bar:** Cream titlebar, 44px minimum height, Pixelify title and three square indicators.
-- **Desktop Placeholder:** Ivory 672px window with a body height of `min(60svh, 30rem)`, centered status and primary return action.
+- **Desktop:** Keeps the sky, masthead, five shortcut icons, and taskbar visible while the welcome window is closed.
 
 ### Navigation
 - **View Switch:** A compact masthead button in the same position in boot, desktop, and plain modes, with dark wine filling, 12px 16px padding, underlined ivory text, and visible hover/focus states.
@@ -195,6 +191,7 @@ Thin 1px–2px borders carry most form boundaries. The window bar uses a 2px low
 - **Do** use the ivory surface for long reading and factual information.
 - **Do** use 320px as the minimum viewport width and preserve 16px side gutters.
 - **Do** move focus to the new view's main heading when switching modes, preserve Enter/Space starting behavior, and respect `prefers-reduced-motion`.
+- **Do** return focus to the welcome.exe taskbar tab after closing the window and into the window after reopening it.
 
 ### Don't:
 - **Don't** replace the square window chrome with rounded cards or pills.

@@ -324,6 +324,7 @@
 
 .desktop-icon {
   position: absolute;
+  top: calc(var(--desktop-top) * var(--welcome-scale));
   display: flex;
   width: calc(112px * var(--welcome-scale));
   flex-direction: column;
@@ -437,10 +438,14 @@
 
 .boot-taskbar__welcome {
   background: #fff7e6;
-  box-shadow:
-    inset calc(3px * var(--welcome-scale)) calc(3px * var(--welcome-scale)) 0 #e7b9a8;
+  box-shadow: calc(3px * var(--welcome-scale)) calc(3px * var(--welcome-scale)) 0 #5a1422;
   color: #5a1422;
   font-size: calc(15px * var(--welcome-scale));
+}
+
+.boot-taskbar__welcome[aria-pressed="true"] {
+  box-shadow:
+    inset calc(3px * var(--welcome-scale)) calc(3px * var(--welcome-scale)) 0 #e7b9a8;
 }
 
 .boot-taskbar__about-icon {
@@ -495,8 +500,7 @@
   box-shadow: 8px 8px 0 var(--window-shadow);
 }
 
-.boot-pop-open,
-.desktop-placeholder-window {
+.boot-pop-open {
   transform-origin: center;
   animation: boot-pop-open 240ms steps(4, end) both;
 }
@@ -805,7 +809,7 @@
 
   .pixel-button:hover,
   .masthead-switch:hover {
-    color: #f2bb68;
+    color: var(--hover-light);
   }
 
   .technology-chip:hover,
@@ -814,7 +818,7 @@
   }
 
   .pixel-small-text--on-dark:hover {
-    color: #f2bb68;
+    color: var(--hover-light);
   }
 }
 
@@ -851,7 +855,7 @@
 
 .pixel-button:focus-visible,
 .masthead-switch:focus-visible {
-  color: #f2bb68;
+  color: var(--hover-light);
 }
 
 .technology-chip:focus-visible,
@@ -860,7 +864,7 @@
 }
 
 .pixel-small-text--on-dark:focus-visible {
-  color: #f2bb68;
+  color: var(--hover-light);
 }
 
 .pixel-button {
@@ -875,16 +879,6 @@
   box-shadow:
     inset -1px -1px #ffffff80,
     inset 2px 2px #70223350;
-}
-
-.pixel-caret {
-  animation: caret-blink 1.15s steps(2, start) infinite;
-}
-
-@keyframes caret-blink {
-  to {
-    visibility: hidden;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -911,20 +905,14 @@
     transform: none;
   }
 
-  .pixel-caret {
-    animation: none;
-  }
-
   .boot-loading-bar__fill,
   .boot-pop-open,
-  .desktop-placeholder-window,
   .desktop-icon:hover .desktop-icon__art,
   .desktop-icon:focus-visible .desktop-icon__art {
     animation: none;
   }
 
-  .boot-pop-open,
-  .desktop-placeholder-window {
+  .boot-pop-open {
     opacity: 1;
     transform: none;
   }
@@ -945,6 +933,31 @@
 @media (max-width: 639px) {
   .boot-screen {
     padding: 80px 12px 72px;
+  }
+
+  .boot-screen--desktop {
+    align-items: center;
+  }
+
+  .boot-screen--desktop .desktop-icon-layer {
+    position: relative;
+    inset: auto;
+    display: grid;
+    width: min(100%, 240px);
+    grid-template-columns: repeat(2, minmax(0, 112px));
+    justify-content: center;
+    gap: 20px 16px;
+  }
+
+  .boot-screen--desktop .desktop-icon {
+    position: static;
+    width: 112px;
+    gap: 4px;
+  }
+
+  .boot-screen--desktop .desktop-icon:last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
   }
 
   .boot-welcome-window {
