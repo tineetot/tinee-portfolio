@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FaDatabase, FaEnvelope, FaGithub, FaJava, FaLinkedin } from 'react-icons/fa'
 import {
   SiAndroidstudio,
@@ -498,17 +498,42 @@ function BootScreen({
   startButtonRef,
   welcomeTitleRef,
 }) {
+  const bootScreenRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const bootScreen = bootScreenRef.current
+    if (!bootScreen) return
+
+    function updateWelcomeScale() {
+      const scale =
+        window.innerWidth < 640
+          ? 1
+          : Math.max(
+              0.6,
+              Math.min(1, window.innerWidth / 1440, window.innerHeight / 900),
+            )
+      bootScreen.style.setProperty('--welcome-scale', String(scale))
+    }
+
+    updateWelcomeScale()
+    window.addEventListener('resize', updateWelcomeScale)
+    return () => window.removeEventListener('resize', updateWelcomeScale)
+  }, [])
+
   return (
-    <main className="boot-screen pixel-wallpaper relative flex min-h-svh items-center justify-center px-4 pb-10 pt-20 sm:px-8 sm:pb-14">
+    <main
+      ref={bootScreenRef}
+      className="boot-screen pixel-wallpaper relative flex min-h-svh items-center justify-center px-4 pb-10 pt-20 sm:px-8 sm:pb-14"
+    >
       <PixelSky />
       <ViewMasthead onSwitch={onSwitchToPlain} />
 
       <section
         aria-labelledby="welcome-title"
-        className="welcome-window w-full max-w-3xl border-2 border-white bg-[#fff8e9] text-[#352025]"
+        className="welcome-window boot-welcome-window w-[860px] border-2 border-white bg-[#fff8e9] text-[#352025]"
       >
         <WelcomeChrome />
-        <div className="p-5 sm:p-8 lg:p-10">
+        <div className="boot-welcome-content p-5 sm:p-8 lg:p-10">
           <h1
             ref={welcomeTitleRef}
             id="welcome-title"
