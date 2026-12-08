@@ -185,136 +185,84 @@ function ViewMasthead({ isPlain = false, onSwitch }) {
   )
 }
 
-function PixelCursorTrail() {
-  const canvasRef = useRef(null)
+function CherryBoopLayer() {
+  const [boops, setBoops] = useState([])
+  const nextBoopId = useRef(0)
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    const context = canvas?.getContext('2d')
-    if (!canvas || !context) return
-
-    const pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)')
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const colors = ['#702233', '#f2bb68', '#f25563', '#fff8e9']
-    const maxParticles = 32
-    const lifetime = 480
-    const particles = []
-    let enabled = false
-    let frameId = null
-    let pixelRatio = 1
+    function handleMouseClick(event) {
+      if (event.button !== 0 || event.pointerType !== 'mouse') return
 
-    function resizeCanvas() {
-      pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-      canvas.width = Math.round(window.innerWidth * pixelRatio)
-      canvas.height = Math.round(window.innerHeight * pixelRatio)
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+      const id = nextBoopId.current + 1
+      nextBoopId.current = id
+      setBoops((current) => [
+        ...current.slice(-4),
+        { id, x: event.clientX, y: event.clientY },
+      ])
     }
 
-    function clearParticle(particle) {
-      if (!particle.wasPainted) return
-      context.clearRect(
-        particle.x - 1,
-        particle.y - 1,
-        particle.size + 2,
-        particle.size + 2,
-      )
-      particle.wasPainted = false
-    }
-
-    function drawFrame(timestamp) {
-      frameId = null
-      if (!enabled) return
-
-      particles.forEach(clearParticle)
-      for (let index = particles.length - 1; index >= 0; index -= 1) {
-        const particle = particles[index]
-        const progress = (timestamp - particle.createdAt) / lifetime
-
-        if (progress >= 1) {
-          particles.splice(index, 1)
-          continue
-        }
-
-        context.globalAlpha = 1 - Math.floor(progress * 4) / 4
-        context.fillStyle = particle.color
-        context.fillRect(particle.x, particle.y, particle.size, particle.size)
-        particle.wasPainted = true
-      }
-      context.globalAlpha = 1
-
-      if (particles.length > 0) {
-        frameId = window.requestAnimationFrame(drawFrame)
-      }
-    }
-
-    function handlePointerMove(event) {
-      if (!enabled || event.pointerType !== 'mouse') return
-
-      for (let index = 0; index < 2; index += 1) {
-        if (particles.length >= maxParticles) {
-          clearParticle(particles.shift())
-        }
-        particles.push({
-          x: event.clientX + (Math.random() - 0.5) * 12,
-          y: event.clientY + (Math.random() - 0.5) * 12,
-          size: 2 + Math.floor(Math.random() * 2),
-          color: colors[Math.floor(Math.random() * colors.length)],
-          createdAt: performance.now(),
-        })
-      }
-
-      if (frameId === null) {
-        frameId = window.requestAnimationFrame(drawFrame)
-      }
-    }
-
-    function enableTrail() {
-      if (enabled) return
-      enabled = true
-      resizeCanvas()
-      canvas.style.visibility = 'visible'
-      window.addEventListener('pointermove', handlePointerMove, { passive: true })
-      window.addEventListener('resize', resizeCanvas)
-    }
-
-    function disableTrail() {
-      if (!enabled) return
-      enabled = false
-      window.removeEventListener('pointermove', handlePointerMove)
-      window.removeEventListener('resize', resizeCanvas)
-      if (frameId !== null) window.cancelAnimationFrame(frameId)
-      frameId = null
-      particles.length = 0
-      context.clearRect(0, 0, window.innerWidth, window.innerHeight)
-      canvas.style.visibility = 'hidden'
-    }
-
-    function syncPreferences() {
-      if (pointerQuery.matches && !reducedMotionQuery.matches) {
-        enableTrail()
+    function syncMotionPreference() {
+      if (reducedMotionQuery.matches) {
+        window.removeEventListener('click', handleMouseClick, true)
+        setBoops([])
       } else {
-        disableTrail()
+        window.addEventListener('click', handleMouseClick, true)
       }
     }
 
-    pointerQuery.addEventListener('change', syncPreferences)
-    reducedMotionQuery.addEventListener('change', syncPreferences)
-    syncPreferences()
+    reducedMotionQuery.addEventListener('change', syncMotionPreference)
+    syncMotionPreference()
 
     return () => {
-      disableTrail()
-      pointerQuery.removeEventListener('change', syncPreferences)
-      reducedMotionQuery.removeEventListener('change', syncPreferences)
+      window.removeEventListener('click', handleMouseClick, true)
+      reducedMotionQuery.removeEventListener('change', syncMotionPreference)
     }
   }, [])
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="pixel-cursor-trail"
-      aria-hidden="true"
-      tabIndex="-1"
-    />
+    <div className="cherry-boop-layer" aria-hidden="true">
+      {boops.map(({ id, x, y }) => (
+        <div
+          key={id}
+          className="cherry-boop"
+          style={{ left: `${x}px`, top: `${y}px` }}
+        >
+          <svg
+            className="cherry-boop__cherry"
+            viewBox="0 0 13 12"
+            onAnimationEnd={(event) => {
+              if (event.target !== event.currentTarget) return
+              setBoops((current) => current.filter((boop) => boop.id !== id))
+            }}
+          >
+            <rect x="7" y="1" width="1" height="1" fill="#5A1422" />
+            <rect x="7" y="2" width="1" height="1" fill="#5A1422" />
+            <rect x="6" y="2" width="1" height="1" fill="#5A1422" />
+            <rect x="5" y="3" width="1" height="1" fill="#5A1422" />
+            <rect x="4" y="4" width="1" height="1" fill="#5A1422" />
+            <rect x="4" y="5" width="1" height="1" fill="#5A1422" />
+            <rect x="8" y="3" width="1" height="1" fill="#5A1422" />
+            <rect x="8" y="4" width="1" height="1" fill="#5A1422" />
+            <rect x="9" y="5" width="1" height="1" fill="#5A1422" />
+            <rect x="9" y="6" width="1" height="1" fill="#5A1422" />
+            <rect x="8" y="0" width="3" height="2" fill="#F4A3A8" />
+            <rect x="2" y="6" width="4" height="1" fill="#C0283D" />
+            <rect x="1" y="7" width="6" height="3" fill="#C0283D" />
+            <rect x="2" y="10" width="4" height="1" fill="#C0283D" />
+            <rect x="8" y="7" width="3" height="1" fill="#C0283D" />
+            <rect x="7" y="8" width="5" height="3" fill="#C0283D" />
+            <rect x="8" y="11" width="3" height="1" fill="#C0283D" />
+            <rect x="2" y="7" width="1" height="1" fill="#FFF7E6" />
+            <rect x="8" y="8" width="1" height="1" fill="#FFF7E6" />
+          </svg>
+          <span className="cherry-boop__pixel cherry-boop__pixel--northwest" />
+          <span className="cherry-boop__pixel cherry-boop__pixel--northeast" />
+          <span className="cherry-boop__pixel cherry-boop__pixel--southwest" />
+          <span className="cherry-boop__pixel cherry-boop__pixel--southeast" />
+        </div>
+      ))}
+    </div>
   )
 }
 
@@ -885,7 +833,7 @@ function App() {
 
   return (
     <>
-      {!isPlain && <PixelCursorTrail key={isStarted ? 'desktop' : 'boot'} />}
+      {!isPlain && <CherryBoopLayer />}
       {isPlain ? (
         <PlainView
           onSwitchToInteractive={switchToInteractive}
