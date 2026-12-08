@@ -75,12 +75,11 @@ const quickSignalTechnologies = [
   'sql',
   'react',
   'tailwindCss',
-  'firebase',
 ]
 
 const technologyGroups = [
   { name: 'Languages', technologies: ['java', 'python', 'javaScript', 'typeScript', 'sql'] },
-  { name: 'Web', technologies: ['html', 'css', 'react', 'vite', 'tailwindCss', 'firebase'] },
+  { name: 'Web', technologies: ['html', 'css', 'react', 'vite', 'tailwindCss'] },
   { name: 'Libraries', technologies: ['numpy'] },
   {
     name: 'Tools',
