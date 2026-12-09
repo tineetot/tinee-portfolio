@@ -1,4 +1,11 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  Fragment,
+  startTransition,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { FaDatabase, FaEnvelope, FaGithub, FaJava, FaLinkedin } from 'react-icons/fa'
 import {
   SiAndroidstudio,
@@ -196,10 +203,12 @@ function CherryBoopLayer() {
 
       const id = nextBoopId.current + 1
       nextBoopId.current = id
-      setBoops((current) => [
-        ...current.slice(-4),
-        { id, x: event.clientX, y: event.clientY },
-      ])
+      startTransition(() => {
+        setBoops((current) => [
+          ...current.slice(-4),
+          { id, x: event.clientX, y: event.clientY },
+        ])
+      })
     }
 
     function syncMotionPreference() {
