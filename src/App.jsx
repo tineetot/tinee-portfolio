@@ -356,6 +356,81 @@ function AboutIcon({ className = 'welcome-chrome__about-icon' }) {
   )
 }
 
+function WelcomeWindowContent({ onStart, titleRef }) {
+  return (
+    <div className="boot-welcome-content p-5 sm:p-8 lg:p-10">
+      <h1
+        ref={titleRef}
+        id="welcome-title"
+        tabIndex="0"
+        aria-label="Kristine Joice Borres"
+        className="welcome-name max-w-[18ch] break-words font-display text-[clamp(2rem,7vw,3.8rem)] leading-[1.08] tracking-[-0.035em] text-[#8e2638] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8e2638]"
+      >
+        {'Kristine Joice Borres'.split(' ').map((word, wordIndex) => (
+          <Fragment key={`${word}-${wordIndex}`}>
+            <span className="welcome-name__word" aria-hidden="true">
+              {Array.from(word).map((letter, letterIndex) => (
+                <span key={letterIndex} className="welcome-name__letter">
+                  {letter}
+                </span>
+              ))}
+            </span>
+            {wordIndex < 2 ? ' ' : null}
+          </Fragment>
+        ))}
+      </h1>
+      <p className="mt-2 max-w-[65ch] text-base leading-7 sm:text-lg">
+        Hi! I&apos;m Tine, a 2nd-year BSIT student at National University MOA and
+        a DOST-SEI Merit Scholar, currently learning{' '}
+        <span className="boot-intro-chip inline-flex translate-y-[-1px] items-center whitespace-nowrap border border-[#b72d40] bg-[#f7e8d2] px-1.5 py-0.5 align-middle font-display text-sm leading-tight text-[#672331] sm:text-base">
+          AI/ML
+        </span>{' '}
+        and{' '}
+        <span className="boot-intro-chip inline-flex translate-y-[-1px] items-center whitespace-nowrap border border-[#b72d40] bg-[#f7e8d2] px-1.5 py-0.5 align-middle font-display text-sm leading-tight text-[#672331] sm:text-base">
+          full-stack
+        </span>
+        . I like figuring out how things work behind the scenes.
+      </p>
+
+      <ContactLinks className="mt-5" />
+
+      <div className="mt-6">
+        <h2 className="pixel-small-text font-display text-sm tracking-wide text-[#672331] sm:text-base">
+          TECH STACK
+        </h2>
+        <TechnologyList technologies={quickSignalTechnologies} />
+      </div>
+
+      <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
+        <button
+          type="button"
+          onClick={onStart}
+          aria-describedby="start-keyboard-hint"
+          className="pixel-button min-h-12 w-full px-7 py-3 font-display text-lg text-white transition-colors hover:bg-[#8e2638] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8e2638] sm:w-auto sm:text-xl motion-reduce:transition-none"
+        >
+          <span className="boot-start-arrow" aria-hidden="true" />
+          Press Start
+        </button>
+        <span id="start-keyboard-hint" className="sr-only">
+          Press Enter or Space to start.
+        </span>
+      </div>
+    </div>
+  )
+}
+
+const WINDOW_CONFIGS = [
+  {
+    id: 'welcome',
+    title: 'welcome.exe',
+    pixelIcon: AboutIcon,
+    address: 'pocket://tine/welcome',
+    content: WelcomeWindowContent,
+    frameClassName:
+      'boot-welcome-window w-[860px] border-2 border-white bg-[#fff8e9] text-[#352025]',
+  },
+]
+
 const desktopShortcutArt = {
   Projects: {
     rects: [
@@ -469,10 +544,11 @@ function DesktopIconLayer({ selectedIcon, onSelect }) {
 }
 
 function BootTaskbar({
-  windowState,
+  windows,
+  frontWindowId,
   onOpenWelcome,
-  onToggleWelcome,
-  welcomeTaskbarRef,
+  onToggleWindow,
+  taskbarTabRefs,
   startButtonRef,
 }) {
   const [clock, setClock] = useState(() => new Date())
@@ -495,23 +571,36 @@ function BootTaskbar({
           <span className="boot-taskbar__play" aria-hidden="true" />
           <span>Start</span>
         </button>
-        {windowState !== 'closed' && (
-          <button
-            ref={welcomeTaskbarRef}
-            type="button"
-            aria-label={
-              windowState === 'open'
-                ? 'Minimize welcome.exe'
-                : 'Restore welcome.exe'
-            }
-            aria-pressed={windowState === 'open'}
-            className="boot-taskbar__welcome"
-            onClick={onToggleWelcome}
-          >
-            <AboutIcon className="boot-taskbar__about-icon" />
-            <span>welcome.exe</span>
-          </button>
-        )}
+        {WINDOW_CONFIGS.map(({ id, title, pixelIcon: PixelIcon }) => {
+          const state = windows[id]
+          if (state.status === 'closed') return null
+
+          const isFront = id === frontWindowId
+          const label =
+            state.status === 'minimized'
+              ? `Restore ${title}`
+              : isFront
+                ? `Minimize ${title}`
+                : `Bring ${title} to front`
+
+          return (
+            <button
+              key={id}
+              ref={(element) => {
+                if (element) taskbarTabRefs.current[id] = element
+                else delete taskbarTabRefs.current[id]
+              }}
+              type="button"
+              aria-label={label}
+              aria-pressed={isFront}
+              className="boot-taskbar__window"
+              onClick={() => onToggleWindow(id)}
+            >
+              <PixelIcon className="boot-taskbar__window-icon" />
+              <span>{title}</span>
+            </button>
+          )
+        })}
       </div>
       <div className="boot-taskbar__tray">
         <span className="boot-taskbar__heart" aria-hidden="true">♥</span>
@@ -542,22 +631,39 @@ const windowControlPaths = {
   },
 }
 
-function WelcomeChrome({ isMaximized, onMinimize, onMaximize, onClose }) {
+function WindowFrame({
+  config,
+  windowState,
+  isMinimizing,
+  isOpening,
+  isMaximized,
+  stackOrder,
+  minimizeTarget,
+  windowRef,
+  onMinimize,
+  onMaximize,
+  onClose,
+  onBringToFront,
+  onAnimationEnd,
+  children,
+}) {
+  const { title, pixelIcon: PixelIcon, address } = config
+  const accessibleTitle = title.replace(/\.exe$/, '')
   const controls = [
     {
-      label: 'Minimize welcome window',
+      label: `Minimize ${accessibleTitle} window`,
       action: onMinimize,
       icon: windowControlPaths.minimize,
       className: 'minimize',
     },
     {
-      label: `${isMaximized ? 'Restore' : 'Maximize'} welcome window`,
+      label: `${isMaximized ? 'Restore' : 'Maximize'} ${accessibleTitle} window`,
       action: onMaximize,
       icon: isMaximized ? windowControlPaths.restore : windowControlPaths.maximize,
       className: 'maximize',
     },
     {
-      label: 'Close welcome window',
+      label: `Close ${accessibleTitle} window`,
       action: onClose,
       icon: windowControlPaths.close,
       className: 'close',
@@ -565,13 +671,33 @@ function WelcomeChrome({ isMaximized, onMinimize, onMaximize, onClose }) {
   ]
 
   return (
-    <>
+    <section
+      ref={windowRef}
+      aria-labelledby={config.id === 'welcome' ? 'welcome-title' : undefined}
+      aria-hidden={windowState !== 'open'}
+      inert={windowState !== 'open'}
+      style={{
+        '--minimize-x': minimizeTarget ? `${minimizeTarget.x}px` : undefined,
+        '--minimize-y': minimizeTarget ? `${minimizeTarget.y}px` : undefined,
+        '--minimize-scale': minimizeTarget
+          ? String(minimizeTarget.scale)
+          : undefined,
+        '--window-stack-order': String(stackOrder),
+      }}
+      className={`welcome-window ${config.frameClassName} ${
+        isMaximized ? 'boot-welcome-window--maximized' : ''
+      } ${isMinimizing ? 'boot-minimizing' : ''} ${
+        isOpening ? 'boot-pop-open' : ''
+      }`}
+      onMouseDown={onBringToFront}
+      onAnimationEnd={onAnimationEnd}
+    >
       <div className="welcome-chrome">
         <div className="welcome-chrome__title">
           <span className="welcome-chrome__about-frame">
-            <AboutIcon />
+            <PixelIcon />
           </span>
-          <span>welcome.exe</span>
+          <span>{title}</span>
         </div>
         <div className="welcome-chrome__controls">
           {controls.map(({ label, action, icon, className }) => (
@@ -608,7 +734,7 @@ function WelcomeChrome({ isMaximized, onMinimize, onMaximize, onClose }) {
           <span className="welcome-address__arrow welcome-address__arrow--forward" />
         </button>
         <div className="welcome-address__field">
-          <span>pocket://tine/welcome</span>
+          <span>{address}</span>
           <span className="welcome-address__cursor">_</span>
         </div>
         <button type="button" tabIndex="-1" className="welcome-address__button welcome-address__star">
@@ -625,7 +751,8 @@ function WelcomeChrome({ isMaximized, onMinimize, onMaximize, onClose }) {
           </svg>
         </button>
       </div>
-    </>
+      {children}
+    </section>
   )
 }
 
@@ -665,19 +792,21 @@ function BootScreen({
   onStart,
   onOpenWelcome,
   onSwitchToPlain,
-  windowState,
-  isMaximized,
+  windows,
+  frontWindowId,
   minimizeTarget,
-  onMinimize,
-  onMaximize,
-  onClose,
-  onToggleWelcome,
-  welcomeTaskbarRef,
+  minimizingWindowId,
+  openingWindowId,
+  onMinimizeWindow,
+  onMaximizeWindow,
+  onCloseWindow,
+  onToggleWindow,
+  onBringWindowToFront,
+  taskbarTabRefs,
   startButtonRef,
-  welcomeWindowRef,
-  welcomeTitleRef,
-  animateWelcome,
-  onWelcomeAnimationEnd,
+  windowRefs,
+  windowTitleRefs,
+  onWindowAnimationEnd,
 }) {
   const bootScreenRef = useRef(null)
   const [selectedIcon, setSelectedIcon] = useState(null)
@@ -714,102 +843,63 @@ function BootScreen({
       <ViewMasthead onSwitch={onSwitchToPlain} />
       <DesktopIconLayer selectedIcon={selectedIcon} onSelect={setSelectedIcon} />
 
-      {windowState !== 'minimized' && windowState !== 'closed' && (
-        <section
-          ref={welcomeWindowRef}
-          aria-labelledby="welcome-title"
-          aria-hidden={windowState !== 'open'}
-          inert={windowState !== 'open'}
-          style={
-            minimizeTarget
-              ? {
-                  '--minimize-x': `${minimizeTarget.x}px`,
-                  '--minimize-y': `${minimizeTarget.y}px`,
-                  '--minimize-scale': String(minimizeTarget.scale),
-                }
-              : undefined
-          }
-          className={`welcome-window boot-welcome-window w-[860px] border-2 border-white bg-[#fff8e9] text-[#352025] ${
-            isMaximized ? 'boot-welcome-window--maximized' : ''
-          } ${windowState === 'minimizing' ? 'boot-minimizing' : ''} ${
-            animateWelcome ? 'boot-pop-open' : ''
-          }`}
-          onAnimationEnd={onWelcomeAnimationEnd}
-        >
-          <WelcomeChrome
-            isMaximized={isMaximized}
-            onMinimize={onMinimize}
-            onMaximize={onMaximize}
-            onClose={onClose}
-          />
-          <div className="boot-welcome-content p-5 sm:p-8 lg:p-10">
-            <h1
-              ref={welcomeTitleRef}
-              id="welcome-title"
-              tabIndex="0"
-              aria-label="Kristine Joice Borres"
-              className="welcome-name max-w-[18ch] break-words font-display text-[clamp(2rem,7vw,3.8rem)] leading-[1.08] tracking-[-0.035em] text-[#8e2638] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8e2638]"
-            >
-              {'Kristine Joice Borres'.split(' ').map((word, wordIndex) => (
-                <Fragment key={`${word}-${wordIndex}`}>
-                  <span className="welcome-name__word" aria-hidden="true">
-                    {Array.from(word).map((letter, letterIndex) => (
-                      <span key={letterIndex} className="welcome-name__letter">
-                        {letter}
-                      </span>
-                    ))}
-                  </span>
-                  {wordIndex < 2 ? ' ' : null}
-                </Fragment>
-              ))}
-            </h1>
-            <p className="mt-2 max-w-[65ch] text-base leading-7 sm:text-lg">
-              Hi! I&apos;m Tine, a 2nd-year BSIT student at National University MOA
-              and a DOST-SEI Merit Scholar, currently learning{' '}
-              <span className="boot-intro-chip inline-flex translate-y-[-1px] items-center whitespace-nowrap border border-[#b72d40] bg-[#f7e8d2] px-1.5 py-0.5 align-middle font-display text-sm leading-tight text-[#672331] sm:text-base">
-                AI/ML
-              </span>{' '}
-              and{' '}
-              <span className="boot-intro-chip inline-flex translate-y-[-1px] items-center whitespace-nowrap border border-[#b72d40] bg-[#f7e8d2] px-1.5 py-0.5 align-middle font-display text-sm leading-tight text-[#672331] sm:text-base">
-                full-stack
-              </span>
-              . I like figuring out how things work behind the scenes.
-            </p>
+      {WINDOW_CONFIGS.map((config) => {
+        const { id, content: Content } = config
+        const state = windows[id]
+        const isMinimizing = minimizingWindowId === id
+        if (state.status !== 'open' && !isMinimizing) return null
 
-            <ContactLinks className="mt-5" />
-
-            <div className="mt-6">
-              <h2 className="pixel-small-text font-display text-sm tracking-wide text-[#672331] sm:text-base">
-                TECH STACK
-              </h2>
-              <TechnologyList technologies={quickSignalTechnologies} />
-            </div>
-
-            <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
-              <button
-                type="button"
-                onClick={onStart}
-                aria-describedby="start-keyboard-hint"
-                className="pixel-button min-h-12 w-full px-7 py-3 font-display text-lg text-white transition-colors hover:bg-[#8e2638] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8e2638] sm:w-auto sm:text-xl motion-reduce:transition-none"
-              >
-                <span className="boot-start-arrow" aria-hidden="true" />
-                Press Start
-              </button>
-              <span id="start-keyboard-hint" className="sr-only">
-                Press Enter or Space to start.
-              </span>
-            </div>
-          </div>
-        </section>
-      )}
+        return (
+          <WindowFrame
+            key={id}
+            config={config}
+            windowState={state.status}
+            isMinimizing={isMinimizing}
+            isOpening={openingWindowId === id}
+            isMaximized={state.mode === 'maximized'}
+            stackOrder={state.stackOrder}
+            minimizeTarget={
+              minimizeTarget?.windowId === id ? minimizeTarget : null
+            }
+            windowRef={(element) => {
+              if (element) windowRefs.current[id] = element
+              else delete windowRefs.current[id]
+            }}
+            onMinimize={() => onMinimizeWindow(id)}
+            onMaximize={() => onMaximizeWindow(id)}
+            onClose={() => onCloseWindow(id)}
+            onBringToFront={() => onBringWindowToFront(id)}
+            onAnimationEnd={(event) => onWindowAnimationEnd(id, event)}
+          >
+            <Content
+              onStart={onStart}
+              titleRef={windowTitleRefs.current[id]}
+            />
+          </WindowFrame>
+        )
+      })}
       <BootTaskbar
-        windowState={windowState}
+        windows={windows}
+        frontWindowId={frontWindowId}
         onOpenWelcome={onOpenWelcome}
-        onToggleWelcome={onToggleWelcome}
-        welcomeTaskbarRef={welcomeTaskbarRef}
+        onToggleWindow={onToggleWindow}
+        taskbarTabRefs={taskbarTabRefs}
         startButtonRef={startButtonRef}
       />
     </main>
+  )
+}
+
+function createInitialWindowStates() {
+  return Object.fromEntries(
+    WINDOW_CONFIGS.map(({ id }, index) => [
+      id,
+      {
+        status: id === 'welcome' ? 'open' : 'closed',
+        mode: 'normal',
+        stackOrder: index + 1,
+      },
+    ]),
   )
 }
 
@@ -817,18 +907,29 @@ function App() {
   const [isLoading, setIsLoading] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
-  const [animateWelcome, setAnimateWelcome] = useState(false)
+  const [openingWindowId, setOpeningWindowId] = useState(null)
+  const [minimizingWindowId, setMinimizingWindowId] = useState(null)
   const [isStarted, setIsStarted] = useState(false)
   const [isPlain, setIsPlain] = useState(false)
-  const [windowState, setWindowState] = useState('open')
-  const [isMaximized, setIsMaximized] = useState(false)
+  const [windows, setWindows] = useState(createInitialWindowStates)
   const [minimizeTarget, setMinimizeTarget] = useState(null)
   const plainTitleRef = useRef(null)
-  const welcomeTitleRef = useRef(null)
-  const welcomeWindowRef = useRef(null)
-  const welcomeTaskbarRef = useRef(null)
+  const windowTitleRefs = useRef(
+    Object.fromEntries(WINDOW_CONFIGS.map(({ id }) => [id, { current: null }])),
+  )
+  const windowRefs = useRef({})
+  const taskbarTabRefs = useRef({})
   const startButtonRef = useRef(null)
   const focusAfterTransitionRef = useRef(null)
+  const nextStackOrderRef = useRef(WINDOW_CONFIGS.length + 1)
+
+  const frontWindowId = WINDOW_CONFIGS.reduce((frontId, { id }) => {
+    if (windows[id].status !== 'open') return frontId
+    if (!frontId || windows[id].stackOrder > windows[frontId].stackOrder) {
+      return id
+    }
+    return frontId
+  }, null)
 
   useEffect(() => {
     if (!isLoading) return
@@ -836,7 +937,7 @@ function App() {
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     const timeoutId = window.setTimeout(() => {
       setIsLoading(false)
-      setAnimateWelcome(true)
+      setOpeningWindowId('welcome')
     }, 900)
     const handleReducedMotionChange = (event) => {
       if (!event.matches) return
@@ -857,58 +958,82 @@ function App() {
 
     focusAfterTransitionRef.current = null
     const nextFocus =
-      focusTarget === 'heading'
+      focusTarget.type === 'heading'
         ? isPlain
           ? plainTitleRef.current
-          : welcomeTitleRef.current
-        : focusTarget === 'taskbar'
-          ? welcomeTaskbarRef.current
-          : focusTarget === 'start'
+          : windowTitleRefs.current.welcome.current
+        : focusTarget.type === 'taskbar'
+          ? taskbarTabRefs.current[focusTarget.id]
+          : focusTarget.type === 'start'
             ? startButtonRef.current
-            : welcomeTitleRef.current
+            : windowTitleRefs.current[focusTarget.id]?.current
     nextFocus?.focus()
-  }, [isPlain, isStarted, windowState])
+  }, [isPlain, isStarted, minimizingWindowId, openingWindowId, windows])
+
+  function updateWindow(id, updates) {
+    setWindows((current) => ({
+      ...current,
+      [id]: { ...current[id], ...updates },
+    }))
+  }
+
+  function bringWindowToFront(id) {
+    const state = windows[id]
+    if (!state || state.status !== 'open' || id === frontWindowId) return
+
+    updateWindow(id, { stackOrder: nextStackOrderRef.current++ })
+  }
 
   function startDesktop() {
-    focusAfterTransitionRef.current = 'taskbar'
-    setAnimateWelcome(false)
+    focusAfterTransitionRef.current = { type: 'taskbar', id: 'welcome' }
+    setOpeningWindowId(null)
+    setMinimizingWindowId(null)
+    setMinimizeTarget(null)
     setIsStarted(true)
-    setIsMaximized(false)
-    setWindowState('minimized')
+    updateWindow('welcome', { status: 'minimized', mode: 'normal' })
   }
 
   function openWelcome() {
-    if (windowState === 'open') return
-    focusAfterTransitionRef.current = 'welcome'
-    setIsMaximized(false)
+    if (windows.welcome.status === 'open') return
+    focusAfterTransitionRef.current = { type: 'window', id: 'welcome' }
+    setMinimizingWindowId(null)
     setMinimizeTarget(null)
-    setAnimateWelcome(true)
-    setWindowState('open')
+    setOpeningWindowId('welcome')
+    setWindows((current) => ({
+      ...current,
+      welcome: {
+        ...current.welcome,
+        status: 'open',
+        mode: 'normal',
+        stackOrder: nextStackOrderRef.current++,
+      },
+    }))
   }
 
-  function minimizeWelcome() {
-    if (windowState !== 'open') return
+  function minimizeWindow(id) {
+    const state = windows[id]
+    if (!state || state.status !== 'open') return
 
-    const welcomeWindow = welcomeWindowRef.current
-    const taskbarTab = welcomeTaskbarRef.current
+    const targetWindow = windowRefs.current[id]
+    const taskbarTab = taskbarTabRefs.current[id]
     const reducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches
 
-    focusAfterTransitionRef.current = 'taskbar'
-    setAnimateWelcome(false)
-    if (!welcomeWindow || !taskbarTab || reducedMotion) {
+    focusAfterTransitionRef.current = { type: 'taskbar', id }
+    setOpeningWindowId(null)
+    if (!targetWindow || !taskbarTab || reducedMotion) {
       setMinimizeTarget(null)
+      setMinimizingWindowId(null)
       setIsStarted(true)
-      setWindowState('minimized')
+      updateWindow(id, { status: 'minimized' })
       return
     }
 
-    const windowBounds = welcomeWindow.getBoundingClientRect()
+    const windowBounds = targetWindow.getBoundingClientRect()
     const taskbarBounds = taskbarTab.getBoundingClientRect()
-    const windowZoom = Number.parseFloat(
-      window.getComputedStyle(welcomeWindow).zoom,
-    ) || 1
+    const windowZoom =
+      Number.parseFloat(window.getComputedStyle(targetWindow).zoom) || 1
     const scale = Math.max(
       0.05,
       Math.min(
@@ -918,6 +1043,7 @@ function App() {
     )
 
     setMinimizeTarget({
+      windowId: id,
       x:
         (taskbarBounds.left +
           taskbarBounds.width / 2 -
@@ -930,50 +1056,78 @@ function App() {
         windowZoom,
       scale,
     })
-    setWindowState('minimizing')
+    setMinimizingWindowId(id)
+    updateWindow(id, { status: 'minimized' })
   }
 
-  function toggleTaskbarWelcome() {
-    if (windowState === 'open') {
-      minimizeWelcome()
+  function toggleTaskbarWindow(id) {
+    const state = windows[id]
+    if (state.status === 'open') {
+      if (id === frontWindowId) minimizeWindow(id)
+      else bringWindowToFront(id)
       return
     }
 
-    focusAfterTransitionRef.current = 'welcome'
+    focusAfterTransitionRef.current = { type: 'window', id }
     setIsStarted(true)
     setMinimizeTarget(null)
-    setAnimateWelcome(true)
-    setWindowState('open')
+    setMinimizingWindowId(null)
+    setOpeningWindowId(id)
+    updateWindow(id, {
+      status: 'open',
+      stackOrder: nextStackOrderRef.current++,
+    })
   }
 
-  function closeWelcome() {
-    focusAfterTransitionRef.current = 'start'
-    setAnimateWelcome(false)
+  function closeWindow(id) {
+    if (id === 'welcome') focusAfterTransitionRef.current = { type: 'start' }
+    setOpeningWindowId(null)
+    setMinimizingWindowId(null)
     setMinimizeTarget(null)
     setIsStarted(true)
-    setIsMaximized(false)
-    setWindowState('closed')
+    updateWindow(id, { status: 'closed', mode: 'normal' })
   }
 
-  function toggleMaximized() {
-    setIsMaximized((current) => !current)
-    setAnimateWelcome(false)
+  function toggleMaximized(id) {
+    const state = windows[id]
+    updateWindow(id, {
+      mode: state.mode === 'maximized' ? 'normal' : 'maximized',
+    })
+    setOpeningWindowId(null)
   }
 
   function switchToPlain() {
-    setAnimateWelcome(false)
-    focusAfterTransitionRef.current = 'heading'
+    setOpeningWindowId(null)
+    focusAfterTransitionRef.current = { type: 'heading' }
     setIsPlain(true)
   }
 
   function switchToInteractive() {
-    focusAfterTransitionRef.current = 'heading'
+    focusAfterTransitionRef.current = { type: 'heading' }
     setIsStarted(false)
     setIsPlain(false)
-    setIsMaximized(false)
     setMinimizeTarget(null)
-    setAnimateWelcome(false)
-    setWindowState('open')
+    setOpeningWindowId(null)
+    setMinimizingWindowId(null)
+    updateWindow('welcome', {
+      status: 'open',
+      mode: 'normal',
+      stackOrder: nextStackOrderRef.current++,
+    })
+  }
+
+  function handleWindowAnimationEnd(id, event) {
+    if (event.target !== event.currentTarget) return
+    if (event.animationName === 'boot-pop-open' && openingWindowId === id) {
+      setOpeningWindowId(null)
+    } else if (
+      event.animationName === 'boot-minimize-window' &&
+      minimizingWindowId === id
+    ) {
+      setIsStarted(true)
+      setMinimizingWindowId(null)
+      setMinimizeTarget(null)
+    }
   }
 
   if (isLoading) return <BootLoader />
@@ -992,30 +1146,21 @@ function App() {
           onStart={startDesktop}
           onOpenWelcome={openWelcome}
           onSwitchToPlain={switchToPlain}
-          windowState={windowState}
-          isMaximized={isMaximized}
+          windows={windows}
+          frontWindowId={frontWindowId}
           minimizeTarget={minimizeTarget}
-          onMinimize={minimizeWelcome}
-          onMaximize={toggleMaximized}
-          onClose={closeWelcome}
-          onToggleWelcome={toggleTaskbarWelcome}
-          welcomeTaskbarRef={welcomeTaskbarRef}
+          minimizingWindowId={minimizingWindowId}
+          openingWindowId={openingWindowId}
+          onMinimizeWindow={minimizeWindow}
+          onMaximizeWindow={toggleMaximized}
+          onCloseWindow={closeWindow}
+          onToggleWindow={toggleTaskbarWindow}
+          onBringWindowToFront={bringWindowToFront}
+          taskbarTabRefs={taskbarTabRefs}
           startButtonRef={startButtonRef}
-          welcomeWindowRef={welcomeWindowRef}
-          welcomeTitleRef={welcomeTitleRef}
-          animateWelcome={animateWelcome}
-          onWelcomeAnimationEnd={(event) => {
-            if (event.target !== event.currentTarget) return
-            if (event.animationName === 'boot-pop-open') {
-              setAnimateWelcome(false)
-            } else if (event.animationName === 'boot-minimize-window') {
-              setWindowState((current) =>
-                current === 'minimizing' ? 'minimized' : current,
-              )
-              setIsStarted(true)
-              setMinimizeTarget(null)
-            }
-          }}
+          windowRefs={windowRefs}
+          windowTitleRefs={windowTitleRefs}
+          onWindowAnimationEnd={handleWindowAnimationEnd}
         />
       )}
     </>

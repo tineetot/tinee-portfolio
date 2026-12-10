@@ -261,7 +261,7 @@
 
 .pixel-wallpaper > .welcome-window {
   position: relative;
-  z-index: 1;
+  z-index: calc(10 + var(--window-stack-order, 1));
 }
 
 .boot-screen {
@@ -383,7 +383,7 @@
 
 .boot-taskbar {
   position: fixed;
-  z-index: 13;
+  z-index: 100;
   right: 0;
   bottom: 0;
   left: 0;
@@ -401,12 +401,14 @@
 
 .boot-taskbar__left {
   display: flex;
+  min-width: 0;
+  flex: 1;
   align-items: center;
   gap: calc(8px * var(--welcome-scale));
 }
 
 .boot-taskbar__start,
-.boot-taskbar__welcome {
+.boot-taskbar__window {
   display: inline-flex;
   box-sizing: border-box;
   min-height: calc(36px * var(--welcome-scale));
@@ -436,23 +438,33 @@
   border-left: calc(8px * var(--welcome-scale)) solid currentColor;
 }
 
-.boot-taskbar__welcome {
+.boot-taskbar__window {
+  min-width: 0;
+  max-width: 200px;
+  flex: 0 1 auto;
+  overflow: hidden;
   background: #fff7e6;
   box-shadow: calc(3px * var(--welcome-scale)) calc(3px * var(--welcome-scale)) 0 #5a1422;
   color: #5a1422;
   font-size: calc(15px * var(--welcome-scale));
 }
 
-.boot-taskbar__welcome[aria-pressed="true"] {
+.boot-taskbar__window[aria-pressed="true"] {
   box-shadow:
     inset calc(3px * var(--welcome-scale)) calc(3px * var(--welcome-scale)) 0 #e7b9a8;
 }
 
-.boot-taskbar__about-icon {
+.boot-taskbar__window-icon {
   display: block;
   width: calc(16px * var(--welcome-scale));
   height: calc(16px * var(--welcome-scale));
   flex: none;
+}
+
+.boot-taskbar__window > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .boot-taskbar__tray {
@@ -502,7 +514,6 @@
 
 .pixel-wallpaper > .welcome-window.boot-welcome-window--maximized {
   position: fixed;
-  z-index: 12;
   top: 0;
   right: 0;
   bottom: calc(56px * var(--welcome-scale));
@@ -540,7 +551,6 @@
 }
 
 .pixel-wallpaper > .welcome-window.boot-minimizing {
-  z-index: 12;
   transform-origin: center;
   pointer-events: none;
   animation: boot-minimize-window 200ms steps(4, end) forwards;
