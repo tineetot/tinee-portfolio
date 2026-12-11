@@ -419,15 +419,54 @@ function WelcomeWindowContent({ onStart, titleRef }) {
   )
 }
 
+function AboutWindowContent({ titleRef }) {
+  return (
+    <div className="boot-about-content">
+      <h1
+        ref={titleRef}
+        id="about-title"
+        tabIndex="0"
+        className="boot-about-title"
+      >
+        About
+      </h1>
+      <div className="boot-about-copy">
+        <p>
+          I&apos;m Kristine Joice Borres, but everyone calls me Tine. I&apos;m a
+          2nd-year BSIT student specializing in Mobile and Web Applications at
+          National University MOA, and a DOST-SEI Merit Scholar.
+        </p>
+        <p>
+          Outside class, I&apos;m a Financial Content Creator and Community
+          Builder at Bitget, making visuals, scripts and captions about crypto
+          and traditional markets for audiences across Southeast Asia.
+        </p>
+        <p>I&apos;m also teaching myself AI/ML engineering, one small step at a time.</p>
+      </div>
+    </div>
+  )
+}
+
 const WINDOW_CONFIGS = [
   {
     id: 'welcome',
     title: 'welcome.exe',
     pixelIcon: AboutIcon,
     address: 'pocket://tine/welcome',
+    headingId: 'welcome-title',
     content: WelcomeWindowContent,
     frameClassName:
       'boot-welcome-window w-[860px] border-2 border-white bg-[#fff8e9] text-[#352025]',
+  },
+  {
+    id: 'about',
+    title: 'about.exe',
+    pixelIcon: AboutIcon,
+    address: 'pocket://tine/about',
+    headingId: 'about-title',
+    content: AboutWindowContent,
+    frameClassName:
+      'boot-about-window w-[640px] border-2 border-white bg-[#fff8e9] text-[#352025]',
   },
 ]
 
@@ -512,7 +551,7 @@ function DesktopShortcutIcon({ name }) {
   )
 }
 
-function DesktopIconLayer({ selectedIcon, onSelect }) {
+function DesktopIconLayer({ selectedIcon, onSelect, onOpenAbout }) {
   const shortcuts = [
     { name: 'About', side: 'left', top: 120 },
     { name: 'Projects', side: 'left', top: 250 },
@@ -533,6 +572,7 @@ function DesktopIconLayer({ selectedIcon, onSelect }) {
           onClick={(event) => {
             event.stopPropagation()
             onSelect(name)
+            if (name === 'About') onOpenAbout()
           }}
         >
           <DesktopShortcutIcon name={name} />
@@ -673,7 +713,7 @@ function WindowFrame({
   return (
     <section
       ref={windowRef}
-      aria-labelledby={config.id === 'welcome' ? 'welcome-title' : undefined}
+      aria-labelledby={config.headingId}
       aria-hidden={windowState !== 'open'}
       inert={windowState !== 'open'}
       style={{
@@ -791,6 +831,7 @@ function BootScreen({
   isStarted,
   onStart,
   onOpenWelcome,
+  onOpenAbout,
   onSwitchToPlain,
   windows,
   frontWindowId,
@@ -824,12 +865,21 @@ function BootScreen({
               Math.min(1, window.innerWidth / 1440, window.innerHeight / 900),
             )
       bootScreen.style.setProperty('--welcome-scale', String(scale))
+      bootScreen.style.setProperty('--about-offset-x', `${56 / scale}px`)
+      const welcomeWindow = bootScreen.querySelector('.boot-welcome-window')
+      const welcomeTop =
+        welcomeWindow && !welcomeWindow.classList.contains('boot-pop-open')
+          ? welcomeWindow.getBoundingClientRect().top
+          : null
+      const aboutTop =
+        welcomeTop === null ? 92 * scale + 40 : welcomeTop + 40
+      bootScreen.style.setProperty('--about-top', `${aboutTop / scale}px`)
     }
 
     updateWelcomeScale()
     window.addEventListener('resize', updateWelcomeScale)
     return () => window.removeEventListener('resize', updateWelcomeScale)
-  }, [])
+  }, [isStarted, openingWindowId, windows.about.status, windows.welcome.status])
 
   return (
     <main
@@ -841,7 +891,11 @@ function BootScreen({
     >
       <PixelSky />
       <ViewMasthead onSwitch={onSwitchToPlain} />
-      <DesktopIconLayer selectedIcon={selectedIcon} onSelect={setSelectedIcon} />
+      <DesktopIconLayer
+        selectedIcon={selectedIcon}
+        onSelect={setSelectedIcon}
+        onOpenAbout={onOpenAbout}
+      />
 
       {WINDOW_CONFIGS.map((config) => {
         const { id, content: Content } = config
@@ -995,14 +1049,24 @@ function App() {
 
   function openWelcome() {
     if (windows.welcome.status === 'open') return
-    focusAfterTransitionRef.current = { type: 'window', id: 'welcome' }
+    openWindow('welcome')
+  }
+
+  function openWindow(id) {
+    const state = windows[id]
+    if (state.status === 'open') {
+      bringWindowToFront(id)
+      return
+    }
+
+    focusAfterTransitionRef.current = { type: 'window', id }
     setMinimizingWindowId(null)
     setMinimizeTarget(null)
-    setOpeningWindowId('welcome')
+    setOpeningWindowId(id)
     setWindows((current) => ({
       ...current,
-      welcome: {
-        ...current.welcome,
+      [id]: {
+        ...current[id],
         status: 'open',
         mode: 'normal',
         stackOrder: nextStackOrderRef.current++,
@@ -1145,6 +1209,7 @@ function App() {
           isStarted={isStarted}
           onStart={startDesktop}
           onOpenWelcome={openWelcome}
+          onOpenAbout={() => openWindow('about')}
           onSwitchToPlain={switchToPlain}
           windows={windows}
           frontWindowId={frontWindowId}

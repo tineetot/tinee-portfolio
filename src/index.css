@@ -512,6 +512,49 @@
   box-shadow: 8px 8px 0 var(--window-shadow);
 }
 
+.pixel-wallpaper > .welcome-window.boot-about-window {
+  position: absolute;
+  top: var(--about-top);
+  left: calc(50% + var(--about-offset-x));
+  z-index: calc(10 + var(--window-stack-order, 1));
+  margin-left: -320px;
+  zoom: var(--welcome-scale);
+  max-width: none;
+  border: 3px solid var(--window-frame);
+  box-shadow: 8px 8px 0 var(--window-shadow);
+}
+
+.boot-about-content {
+  padding: 28px 32px 32px;
+}
+
+.boot-about-title {
+  margin: 0 0 16px;
+  color: var(--name-text);
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.boot-about-title:focus-visible {
+  outline: 2px solid var(--focus-outline);
+  outline-offset: 4px;
+}
+
+.boot-about-copy {
+  display: grid;
+  gap: 16px;
+}
+
+.boot-about-copy > p {
+  margin: 0;
+  color: var(--intro-text);
+  font-size: 20px;
+  line-height: 1.6;
+}
+
 .pixel-wallpaper > .welcome-window.boot-welcome-window--maximized {
   position: fixed;
   top: 0;
@@ -537,6 +580,17 @@
 .boot-welcome-window--maximized .boot-welcome-content {
   display: flex;
   width: min(100%, 860px);
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  margin-inline: auto;
+}
+
+.boot-welcome-window--maximized .boot-about-content {
+  display: flex;
+  width: min(100%, 640px);
   min-height: 0;
   flex: 1;
   flex-direction: column;
@@ -998,6 +1052,30 @@
 @media (max-width: 639px) {
   .welcome-chrome__control--maximize {
     display: none;
+  }
+
+  .pixel-wallpaper > .welcome-window.boot-about-window {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    margin-left: 0;
+  }
+
+  .boot-about-content {
+    padding: 20px 16px 24px;
+  }
+
+  .boot-about-title {
+    margin-bottom: 12px;
+    font-size: 34px;
+  }
+
+  .boot-about-copy {
+    gap: 12px;
+  }
+
+  .boot-about-copy > p {
+    font-size: 17px;
   }
 
   .boot-screen {
