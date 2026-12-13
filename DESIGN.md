@@ -130,7 +130,7 @@ The welcome name's visual letters respond individually to fine-pointer hover and
 
 ## Layout
 
-The desktop is a full-viewport field. On each scrolling main section, the masthead is positioned at the top of that section with `position: absolute`: 16px from the horizontal edges and 16px from the top, expanding to 32px horizontally and 24px from the top at desktop widths. It is not `position: fixed`. The welcome window is centered in the remaining space. When it closes, the sky, masthead, desktop icons, and taskbar stay in place. On phones, the icons form a centered grid above the bottom taskbar. Plain mode is its own full-height ivory view with a 768px reading column.
+The desktop is a full-viewport field. On each scrolling main section, the masthead is positioned at the top of that section with `position: absolute`: 16px from the horizontal edges and 16px from the top, expanding to 32px horizontally and 24px from the top at desktop widths. It is not `position: fixed`. The welcome window is centered in the remaining space. The About window opens 56px right and 40px down from it on desktop, and uses the same responsive scale. When a window closes, the sky, masthead, desktop icons, and taskbar stay in place. On phones, the icons form a centered grid above the bottom taskbar. Plain mode is its own full-height ivory view with a 768px reading column.
 
 On small screens, the masthead stays at the top of each mode, the window uses 16px side gutters, and data columns become stacked rows. Only the combined compact-screen rule (`max-width: 640px` and `max-height: 700px`) further reduces the boot screen's top and bottom padding and interior spacing; a width-only or height-only viewport does not activate that reduction. The same scroll surface uses a cream 10px-wide track and a 10px square thumb with a boot-wine rest state and a pressed-oxblood hover state.
 
@@ -183,6 +183,8 @@ Thin 1px–2px borders carry most form boundaries. The window bar uses a 2px low
 
 ### Signature Component
 **Welcome Window.** The window combines a compact `WELCOME` bar, oversized personal name, short role line, school and scholarship split, technology chips, and one primary action. Mobile keeps the same reading order and stacks the data split into rows.
+
+**About Window.** A 640px reading window reuses the welcome chrome and taskbar icon, with a smaller Pixelify Sans heading and Nunito Sans biography. On phones it fills the welcome window's available width and keeps its title bar visible beneath the welcome window.
 
 ## Do's and Don'ts
 
