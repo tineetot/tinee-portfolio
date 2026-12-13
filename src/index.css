@@ -527,11 +527,17 @@
 .boot-about-content {
   max-height: calc(100svh - 292px);
   overflow-y: auto;
-  padding: 28px 32px 32px;
   outline: none;
   scrollbar-width: auto;
   scrollbar-color: #c0283d #f8d9c4;
   scrollbar-gutter: stable;
+}
+
+.boot-about-content__inner {
+  box-sizing: border-box;
+  width: min(100%, 640px);
+  margin-inline: auto;
+  padding: 28px 32px 32px;
 }
 
 .boot-about-content::-webkit-scrollbar {
@@ -652,15 +658,23 @@
   margin-inline: auto;
 }
 
-.boot-welcome-window--maximized .boot-about-content {
-  display: flex;
-  width: min(100%, 640px);
+@media (min-width: 640px) {
+  .pixel-wallpaper > .welcome-window.boot-about-window.boot-welcome-window--maximized {
+    width: calc(100vw / var(--welcome-scale));
+    height: calc(100svh / var(--welcome-scale) - 56px);
+    bottom: auto;
+    margin-left: 0;
+    zoom: var(--welcome-scale);
+  }
+}
+
+.boot-about-window.boot-welcome-window--maximized .boot-about-content {
+  width: 100%;
   min-height: 0;
   flex: 1;
-  flex-direction: column;
-  justify-content: center;
-  box-sizing: border-box;
-  margin-inline: auto;
+  max-height: none;
+  overflow-y: scroll;
+  scrollbar-gutter: stable both-edges;
 }
 
 .boot-pop-open {
@@ -1127,6 +1141,9 @@
 
   .boot-about-content {
     max-height: calc(100svh - 300px);
+  }
+
+  .boot-about-content__inner {
     padding: 20px 16px 24px;
   }
 

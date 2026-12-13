@@ -427,55 +427,57 @@ function AboutWindowContent({ titleRef }) {
       role="region"
       aria-label="About sections"
     >
-      <h1
-        ref={titleRef}
-        id="about-title"
-        tabIndex="0"
-        className="boot-about-title"
-      >
-        About
-      </h1>
-      <div className="boot-about-copy">
-        <section className="boot-about-section">
-          <h2 className="boot-about-label">RIGHT NOW</h2>
-          <p>
-            I&apos;m Kristine Joice Borres, but everyone calls me Tine. I&apos;m a
-            2nd-year BSIT student specializing in Mobile and Web Applications at
-            National University MOA, and a DOST-SEI Merit Scholar. School comes
-            first, along with the student organizations I&apos;m part of. Lately
-            I&apos;m working on earning certifications in AI engineering and
-            building up my LinkedIn, so if we&apos;re connected, hello!
-          </p>
-        </section>
-        <section className="boot-about-section">
-          <h2 className="boot-about-label">BUILDING</h2>
-          <p>
-            I&apos;ve been around tech since I was young, and now I&apos;m
-            exploring it for real. I&apos;m teaching myself AI/ML engineering,
-            and building projects on my own.{' '}
-            <a
-              href="https://alittlesomewhere.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="boot-about-link"
-            >
-              A Little Somewhere
-            </a>{' '}
-            is a website I made for daily journaling and keeping track of my solo
-            dates, and this portfolio is another. I&apos;ve also done financial
-            content creation and community building, though lately school and my
-            own projects take most of my time.
-          </p>
-        </section>
-        <section className="boot-about-section">
-          <h2 className="boot-about-label">OUTSIDE SCHOOL</h2>
-          <p>
-            I love gaming, mostly indie games, plus competitive and co-op ones.
-            I also like listening to music and podcasts. On free days I try to be
-            productive, but I usually end up watching K-dramas or reading a book,
-            which I love too.
-          </p>
-        </section>
+      <div className="boot-about-content__inner">
+        <h1
+          ref={titleRef}
+          id="about-title"
+          tabIndex="0"
+          className="boot-about-title"
+        >
+          About
+        </h1>
+        <div className="boot-about-copy">
+          <section className="boot-about-section">
+            <h2 className="boot-about-label">RIGHT NOW</h2>
+            <p>
+              I&apos;m Kristine Joice Borres, but everyone calls me Tine. I&apos;m a
+              2nd-year BSIT student specializing in Mobile and Web Applications at
+              National University MOA, and a DOST-SEI Merit Scholar. School comes
+              first, along with the student organizations I&apos;m part of. Lately
+              I&apos;m working on earning certifications in AI engineering and
+              building up my LinkedIn, so if we&apos;re connected, hello!
+            </p>
+          </section>
+          <section className="boot-about-section">
+            <h2 className="boot-about-label">BUILDING</h2>
+            <p>
+              I&apos;ve been around tech since I was young, and now I&apos;m
+              exploring it for real. I&apos;m teaching myself AI/ML engineering,
+              and building projects on my own.{' '}
+              <a
+                href="https://alittlesomewhere.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="boot-about-link"
+              >
+                A Little Somewhere
+              </a>{' '}
+              is a website I made for daily journaling and keeping track of my solo
+              dates, and this portfolio is another. I&apos;ve also done financial
+              content creation and community building, though lately school and my
+              own projects take most of my time.
+            </p>
+          </section>
+          <section className="boot-about-section">
+            <h2 className="boot-about-label">OUTSIDE SCHOOL</h2>
+            <p>
+              I love gaming, mostly indie games, plus competitive and co-op ones.
+              I also like listening to music and podcasts. On free days I try to be
+              productive, but I usually end up watching K-dramas or reading a book,
+              which I love too.
+            </p>
+          </section>
+        </div>
       </div>
     </div>
   )
