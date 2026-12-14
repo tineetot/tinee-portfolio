@@ -524,6 +524,21 @@
   box-shadow: 8px 8px 0 var(--window-shadow);
 }
 
+.pixel-wallpaper > .welcome-window.boot-projects-window {
+  position: absolute;
+  top: var(--projects-top);
+  left: calc(50% + var(--projects-offset-x));
+  z-index: calc(10 + var(--window-stack-order, 1));
+  margin-left: -350px;
+  display: flex;
+  zoom: var(--welcome-scale);
+  max-width: none;
+  flex-direction: column;
+  overflow: hidden;
+  border: 3px solid var(--window-frame);
+  box-shadow: 8px 8px 0 var(--window-shadow);
+}
+
 .boot-about-content {
   max-height: calc(100svh - 292px);
   overflow-y: auto;
@@ -625,6 +640,143 @@
   outline-offset: 3px;
 }
 
+.boot-projects-content {
+  max-height: calc((100svh - 160px) / var(--welcome-scale) - 221px);
+  overflow-y: auto;
+  scrollbar-width: auto;
+  scrollbar-color: #c0283d #f8d9c4;
+  scrollbar-gutter: stable;
+}
+
+.boot-projects-content__inner {
+  box-sizing: border-box;
+  width: min(100%, 700px);
+  margin-inline: auto;
+  padding: 24px 28px 28px;
+}
+
+.boot-projects-content .boot-about-title {
+  margin-bottom: 16px;
+}
+
+.boot-projects-content::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.boot-projects-content::-webkit-scrollbar-track {
+  border: 0;
+  border-radius: 0;
+  background: #f8d9c4;
+}
+
+.boot-projects-content::-webkit-scrollbar-thumb {
+  border: 2px solid #5a1422;
+  border-radius: 0;
+  background: #c0283d;
+}
+
+.boot-projects-content::-webkit-scrollbar-thumb:hover {
+  background: #a81f35;
+}
+
+.boot-projects-content:focus-visible {
+  outline: 2px solid var(--focus-outline);
+  outline-offset: -2px;
+}
+
+.boot-project-row {
+  border-top: 1px solid #e7b9a8;
+  padding: 16px 0;
+}
+
+.boot-project-row:last-child {
+  border-bottom: 1px solid #e7b9a8;
+}
+
+.boot-project-name {
+  margin: 0;
+  color: #c0283d;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.boot-project-description {
+  margin: 5px 0 0;
+  color: var(--intro-text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.boot-project-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.boot-project-technologies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.boot-project-chip {
+  border: 1px solid var(--chip-border);
+  background: var(--chip-background);
+  padding: 3px 7px;
+  color: var(--chip-text);
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.boot-project-links {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.boot-project-link {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 2px solid var(--chip-border);
+  background: var(--contact-background);
+  padding: 0 10px;
+  color: var(--contact-text);
+  font-family: var(--font-display);
+  font-size: 13px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.boot-project-link > svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--icon-color);
+}
+
+.boot-project-link:hover {
+  border-color: var(--chip-border);
+  background: var(--hover-light);
+}
+
+.boot-project-link:focus-visible {
+  outline: 2px solid var(--focus-outline);
+  outline-offset: 2px;
+}
+
 .pixel-wallpaper > .welcome-window.boot-welcome-window--maximized {
   position: fixed;
   top: 0;
@@ -675,6 +827,29 @@
   max-height: none;
   overflow-y: scroll;
   scrollbar-gutter: stable both-edges;
+}
+
+.boot-projects-window.boot-welcome-window--maximized {
+  max-height: none;
+}
+
+.boot-projects-window.boot-welcome-window--maximized .boot-projects-content {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  max-height: none;
+  overflow-y: scroll;
+  scrollbar-gutter: stable both-edges;
+}
+
+@media (min-width: 640px) {
+  .pixel-wallpaper > .welcome-window.boot-projects-window.boot-welcome-window--maximized {
+    width: calc(100vw / var(--welcome-scale));
+    height: calc(100svh / var(--welcome-scale) - 56px);
+    bottom: auto;
+    margin-left: 0;
+    zoom: var(--welcome-scale);
+  }
 }
 
 .boot-pop-open {
@@ -1139,6 +1314,13 @@
     margin-left: 0;
   }
 
+  .pixel-wallpaper > .welcome-window.boot-projects-window {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    margin-left: 0;
+  }
+
   .boot-about-content {
     max-height: calc(100svh - 300px);
   }
@@ -1154,6 +1336,25 @@
 
   .boot-about-copy {
     gap: 20px;
+  }
+
+  .boot-projects-content__inner {
+    padding: 20px 16px 24px;
+  }
+
+  .boot-projects-content .boot-about-title {
+    margin-bottom: 12px;
+    font-size: 34px;
+  }
+
+  .boot-project-row {
+    padding: 14px 0;
+  }
+
+  .boot-project-details {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
   }
 
   .boot-about-section > p {

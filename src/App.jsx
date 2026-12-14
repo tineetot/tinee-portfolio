@@ -6,7 +6,14 @@ import {
   useRef,
   useState,
 } from 'react'
-import { FaDatabase, FaEnvelope, FaGithub, FaJava, FaLinkedin } from 'react-icons/fa'
+import {
+  FaDatabase,
+  FaEnvelope,
+  FaExternalLinkAlt,
+  FaGithub,
+  FaJava,
+  FaLinkedin,
+} from 'react-icons/fa'
 import {
   SiAndroidstudio,
   SiCss,
@@ -483,6 +490,120 @@ function AboutWindowContent({ titleRef }) {
   )
 }
 
+function ProjectsWindowContent({ titleRef }) {
+  const projects = [
+    {
+      name: 'A Little Somewhere',
+      description: 'A website for daily journaling and keeping track of solo dates.',
+      technologies: ['React', 'Vite', 'Firebase'],
+      links: [
+        {
+          label: 'Live site',
+          href: 'https://alittlesomewhere.vercel.app',
+          icon: FaExternalLinkAlt,
+        },
+      ],
+    },
+    {
+      name: 'Vantage',
+      description: 'A portfolio management system I built as one of two lead coders.',
+      technologies: ['Java Swing', 'MySQL', 'JDBC'],
+      links: [
+        {
+          label: 'GitHub',
+          href: 'https://github.com/cymriccc/Portfolio-Management-System',
+          icon: FaGithub,
+        },
+      ],
+    },
+    {
+      name: 'Pixelia Games',
+      description: 'A pixel-art game library system.',
+      technologies: ['Java Swing'],
+      links: [],
+    },
+    {
+      name: 'Pokémon Priority Battle Arena',
+      description:
+        'A console battle game for my data structures class, built around a custom max heap.',
+      technologies: ['Java'],
+      links: [],
+    },
+    {
+      name: 'Pocket Desktop',
+      description: 'This portfolio, built as a tiny retro desktop.',
+      technologies: ['React', 'Vite', 'Tailwind CSS'],
+      links: [
+        {
+          label: 'GitHub',
+          href: 'https://github.com/tineetot/tinee-portfolio',
+          icon: FaGithub,
+        },
+      ],
+    },
+  ]
+
+  return (
+    <div
+      className="boot-projects-content"
+      tabIndex="0"
+      role="region"
+      aria-label="Projects"
+    >
+      <div className="boot-projects-content__inner">
+        <h1
+          ref={titleRef}
+          id="projects-title"
+          tabIndex="0"
+          className="boot-about-title"
+        >
+          Projects
+        </h1>
+        <div className="boot-project-list">
+          {projects.map(({ name, description, technologies, links }) => (
+            <article key={name} className="boot-project-row">
+              <h2 className="boot-project-name">{name}</h2>
+              <p className="boot-project-description">{description}</p>
+              <div className="boot-project-details">
+                <ul
+                  className="boot-project-technologies"
+                  aria-label={`${name} technologies`}
+                >
+                  {technologies.map((technology) => (
+                    <li key={technology} className="boot-project-chip">
+                      {technology}
+                    </li>
+                  ))}
+                </ul>
+                {links.length > 0 && (
+                  <div className="boot-project-links">
+                    {links.map(({ label, href, icon: Icon }) => (
+                      <a
+                        key={label}
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="boot-project-link"
+                      >
+                        <Icon aria-hidden="true" focusable="false" />
+                        {label}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ProjectsIcon({ className }) {
+  return <DesktopShortcutIcon name="Projects" className={className} />
+}
+
 const WINDOW_CONFIGS = [
   {
     id: 'welcome',
@@ -503,6 +624,16 @@ const WINDOW_CONFIGS = [
     content: AboutWindowContent,
     frameClassName:
       'boot-about-window w-[640px] border-2 border-white bg-[#fff8e9] text-[#352025]',
+  },
+  {
+    id: 'projects',
+    title: 'projects.exe',
+    pixelIcon: ProjectsIcon,
+    address: 'pocket://tine/projects',
+    headingId: 'projects-title',
+    content: ProjectsWindowContent,
+    frameClassName:
+      'boot-projects-window w-[700px] border-2 border-white bg-[#fff8e9] text-[#352025]',
   },
 ]
 
@@ -554,9 +685,9 @@ const desktopShortcutArt = {
   },
 }
 
-function DesktopShortcutIcon({ name }) {
+function DesktopShortcutIcon({ name, className = 'desktop-icon__art' }) {
   if (name === 'About') {
-    return <AboutIcon className="desktop-icon__art" />
+    return <AboutIcon className={className} />
   }
 
   const { rects, paths, details } = desktopShortcutArt[name]
@@ -566,7 +697,7 @@ function DesktopShortcutIcon({ name }) {
       focusable="false"
       viewBox="0 0 16 16"
       shapeRendering="crispEdges"
-      className="desktop-icon__art"
+      className={className}
     >
       {rects?.map(([x, y, width, height, fill], index) => (
         <rect key={`rect-${index}`} x={x} y={y} width={width} height={height} fill={fill} />
@@ -587,7 +718,12 @@ function DesktopShortcutIcon({ name }) {
   )
 }
 
-function DesktopIconLayer({ selectedIcon, onSelect, onOpenAbout }) {
+function DesktopIconLayer({
+  selectedIcon,
+  onSelect,
+  onOpenAbout,
+  onOpenProjects,
+}) {
   const shortcuts = [
     { name: 'About', side: 'left', top: 120 },
     { name: 'Projects', side: 'left', top: 250 },
@@ -609,6 +745,7 @@ function DesktopIconLayer({ selectedIcon, onSelect, onOpenAbout }) {
             event.stopPropagation()
             onSelect(name)
             if (name === 'About') onOpenAbout()
+            if (name === 'Projects') onOpenProjects()
           }}
         >
           <DesktopShortcutIcon name={name} />
@@ -771,7 +908,7 @@ function WindowFrame({
       <div className="welcome-chrome">
         <div className="welcome-chrome__title">
           <span className="welcome-chrome__about-frame">
-            <PixelIcon />
+            <PixelIcon className="welcome-chrome__about-icon" />
           </span>
           <span>{title}</span>
         </div>
@@ -868,6 +1005,7 @@ function BootScreen({
   onStart,
   onOpenWelcome,
   onOpenAbout,
+  onOpenProjects,
   onSwitchToPlain,
   windows,
   frontWindowId,
@@ -902,6 +1040,7 @@ function BootScreen({
             )
       bootScreen.style.setProperty('--welcome-scale', String(scale))
       bootScreen.style.setProperty('--about-offset-x', `${56 / scale}px`)
+      bootScreen.style.setProperty('--projects-offset-x', `${-28 / scale}px`)
       const welcomeWindow = bootScreen.querySelector('.boot-welcome-window')
       const welcomeTop =
         welcomeWindow && !welcomeWindow.classList.contains('boot-pop-open')
@@ -910,12 +1049,29 @@ function BootScreen({
       const aboutTop =
         welcomeTop === null ? 92 * scale + 40 : welcomeTop + 40
       bootScreen.style.setProperty('--about-top', `${aboutTop / scale}px`)
+      const projectsWindow = bootScreen.querySelector('.boot-projects-window')
+      if (projectsWindow) {
+        const projectsHeight = projectsWindow.offsetHeight * scale
+        const projectsTop =
+          window.innerHeight / 2 + 80 - projectsHeight / 2
+        bootScreen.style.setProperty(
+          '--projects-top',
+          `${projectsTop / scale}px`,
+        )
+      }
     }
 
     updateWelcomeScale()
     window.addEventListener('resize', updateWelcomeScale)
     return () => window.removeEventListener('resize', updateWelcomeScale)
-  }, [isStarted, openingWindowId, windows.about.status, windows.welcome.status])
+  }, [
+    isStarted,
+    openingWindowId,
+    windows.about.status,
+    windows.projects.mode,
+    windows.projects.status,
+    windows.welcome.status,
+  ])
 
   return (
     <main
@@ -931,6 +1087,7 @@ function BootScreen({
         selectedIcon={selectedIcon}
         onSelect={setSelectedIcon}
         onOpenAbout={onOpenAbout}
+        onOpenProjects={onOpenProjects}
       />
 
       {WINDOW_CONFIGS.map((config) => {
@@ -1246,6 +1403,12 @@ function App() {
           onStart={startDesktop}
           onOpenWelcome={openWelcome}
           onOpenAbout={() => openWindow('about')}
+          onOpenProjects={() => {
+            openWindow('projects')
+            if (windows.projects.status === 'open') {
+              windowTitleRefs.current.projects.current?.focus()
+            }
+          }}
           onSwitchToPlain={switchToPlain}
           windows={windows}
           frontWindowId={frontWindowId}
