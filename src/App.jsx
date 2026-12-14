@@ -520,14 +520,26 @@ function ProjectsWindowContent({ titleRef }) {
       name: 'Pixelia Games',
       description: 'A pixel-art game library system.',
       technologies: ['Java Swing'],
-      links: [],
+      links: [
+        {
+          label: 'GitHub',
+          href: 'https://github.com/tineetot/Pixelia-Games',
+          icon: FaGithub,
+        },
+      ],
     },
     {
       name: 'Pokémon Priority Battle Arena',
       description:
         'A console battle game for my data structures class, built around a custom max heap.',
       technologies: ['Java'],
-      links: [],
+      links: [
+        {
+          label: 'GitHub',
+          href: 'https://github.com/tineetot/PokemonPriorityBattleArena',
+          icon: FaGithub,
+        },
+      ],
     },
     {
       name: 'Pocket Desktop',
