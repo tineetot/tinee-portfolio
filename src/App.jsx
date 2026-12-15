@@ -612,8 +612,76 @@ function ProjectsWindowContent({ titleRef }) {
   )
 }
 
+function ExperienceWindowContent({ titleRef }) {
+  const experiences = [
+    {
+      role: 'SEA Community Builder & Event Host',
+      organization: 'Bitget SEA Community',
+      dates: '2025 to present',
+      description:
+        'Hosted and moderated two online Web3 events, the largest with about 40 participants. Handled Discord event operations, coordination, moderation and tech support.',
+    },
+    {
+      role: 'Director for Technical Production',
+      organization: "The Hive Scholars' Crest, NU MOA",
+      dates: 'Sept 2026 to present',
+      description:
+        'Handled background music, sound effects, audio cues and transitions for the KAMUSTAHAN event.',
+    },
+    {
+      role: 'Community Builder & Technical Event Support',
+      organization: 'Salpakan.Games',
+      dates: 'June 2026',
+      description:
+        'At the DOST NCR ALT+TAB Festival at SMX, introduced the game to about 50 visitors and handled setup, resets and troubleshooting.',
+    },
+    {
+      role: 'Social Media & Web Content Assistant',
+      organization: 'Bags in the City Manila Co.',
+      dates: 'Jan to June 2025',
+      description:
+        'Made Facebook and Instagram Reels, website content and layouts, and handled product uploads.',
+    },
+  ]
+
+  return (
+    <div
+      className="boot-experience-content"
+      tabIndex="0"
+      role="region"
+      aria-label="Experience"
+    >
+      <div className="boot-experience-content__inner">
+        <h1
+          ref={titleRef}
+          id="experience-title"
+          tabIndex="0"
+          className="boot-about-title"
+        >
+          Experience
+        </h1>
+        <div className="boot-project-list">
+          {experiences.map(({ role, organization, dates, description }) => (
+            <article key={role} className="boot-project-row">
+              <h2 className="boot-project-name">{role}</h2>
+              <p className="boot-experience-label">
+                {organization} · {dates}
+              </p>
+              <p className="boot-experience-description">{description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function ProjectsIcon({ className }) {
   return <DesktopShortcutIcon name="Projects" className={className} />
+}
+
+function ExperienceIcon({ className }) {
+  return <DesktopShortcutIcon name="Experience" className={className} />
 }
 
 const WINDOW_CONFIGS = [
@@ -646,6 +714,16 @@ const WINDOW_CONFIGS = [
     content: ProjectsWindowContent,
     frameClassName:
       'boot-projects-window w-[700px] border-2 border-white bg-[#fff8e9] text-[#352025]',
+  },
+  {
+    id: 'experience',
+    title: 'experience.exe',
+    pixelIcon: ExperienceIcon,
+    address: 'pocket://tine/experience',
+    headingId: 'experience-title',
+    content: ExperienceWindowContent,
+    frameClassName:
+      'boot-experience-window w-[700px] border-2 border-white bg-[#fff8e9] text-[#352025]',
   },
 ]
 
@@ -735,6 +813,7 @@ function DesktopIconLayer({
   onSelect,
   onOpenAbout,
   onOpenProjects,
+  onOpenExperience,
 }) {
   const shortcuts = [
     { name: 'About', side: 'left', top: 120 },
@@ -758,6 +837,7 @@ function DesktopIconLayer({
             onSelect(name)
             if (name === 'About') onOpenAbout()
             if (name === 'Projects') onOpenProjects()
+            if (name === 'Experience') onOpenExperience()
           }}
         >
           <DesktopShortcutIcon name={name} />
@@ -1018,6 +1098,7 @@ function BootScreen({
   onOpenWelcome,
   onOpenAbout,
   onOpenProjects,
+  onOpenExperience,
   onSwitchToPlain,
   windows,
   frontWindowId,
@@ -1071,6 +1152,20 @@ function BootScreen({
           `${projectsTop / scale}px`,
         )
       }
+      const experienceWindow = bootScreen.querySelector(
+        '.boot-experience-window',
+      )
+      if (experienceWindow) {
+        const experienceHeight = experienceWindow.offsetHeight * scale
+        const experienceTop = Math.max(
+          16 * scale,
+          window.innerHeight - 72 * scale - experienceHeight,
+        )
+        bootScreen.style.setProperty(
+          '--experience-top',
+          `${experienceTop / scale}px`,
+        )
+      }
     }
 
     updateWelcomeScale()
@@ -1080,6 +1175,7 @@ function BootScreen({
     isStarted,
     openingWindowId,
     windows.about.status,
+    windows.experience.status,
     windows.projects.mode,
     windows.projects.status,
     windows.welcome.status,
@@ -1100,6 +1196,7 @@ function BootScreen({
         onSelect={setSelectedIcon}
         onOpenAbout={onOpenAbout}
         onOpenProjects={onOpenProjects}
+        onOpenExperience={onOpenExperience}
       />
 
       {WINDOW_CONFIGS.map((config) => {
@@ -1419,6 +1516,12 @@ function App() {
             openWindow('projects')
             if (windows.projects.status === 'open') {
               windowTitleRefs.current.projects.current?.focus()
+            }
+          }}
+          onOpenExperience={() => {
+            openWindow('experience')
+            if (windows.experience.status === 'open') {
+              windowTitleRefs.current.experience.current?.focus()
             }
           }}
           onSwitchToPlain={switchToPlain}

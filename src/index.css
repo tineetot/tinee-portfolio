@@ -539,6 +539,20 @@
   box-shadow: 8px 8px 0 var(--window-shadow);
 }
 
+.pixel-wallpaper > .welcome-window.boot-experience-window {
+  position: absolute;
+  top: var(--experience-top);
+  right: calc(16px / var(--welcome-scale));
+  z-index: calc(10 + var(--window-stack-order, 1));
+  display: flex;
+  zoom: var(--welcome-scale);
+  max-width: none;
+  flex-direction: column;
+  overflow: hidden;
+  border: 3px solid var(--window-frame);
+  box-shadow: 8px 8px 0 var(--window-shadow);
+}
+
 .boot-about-content {
   max-height: calc(100svh - 292px);
   overflow-y: auto;
@@ -640,7 +654,8 @@
   outline-offset: 3px;
 }
 
-.boot-projects-content {
+.boot-projects-content,
+.boot-experience-content {
   max-height: calc((100svh - 160px) / var(--welcome-scale) - 221px);
   overflow-y: auto;
   scrollbar-width: auto;
@@ -648,39 +663,46 @@
   scrollbar-gutter: stable;
 }
 
-.boot-projects-content__inner {
+.boot-projects-content__inner,
+.boot-experience-content__inner {
   box-sizing: border-box;
   width: min(100%, 700px);
   margin-inline: auto;
   padding: 24px 28px 28px;
 }
 
-.boot-projects-content .boot-about-title {
+.boot-projects-content .boot-about-title,
+.boot-experience-content .boot-about-title {
   margin-bottom: 16px;
 }
 
-.boot-projects-content::-webkit-scrollbar {
+.boot-projects-content::-webkit-scrollbar,
+.boot-experience-content::-webkit-scrollbar {
   width: 12px;
   height: 12px;
 }
 
-.boot-projects-content::-webkit-scrollbar-track {
+.boot-projects-content::-webkit-scrollbar-track,
+.boot-experience-content::-webkit-scrollbar-track {
   border: 0;
   border-radius: 0;
   background: #f8d9c4;
 }
 
-.boot-projects-content::-webkit-scrollbar-thumb {
+.boot-projects-content::-webkit-scrollbar-thumb,
+.boot-experience-content::-webkit-scrollbar-thumb {
   border: 2px solid #5a1422;
   border-radius: 0;
   background: #c0283d;
 }
 
-.boot-projects-content::-webkit-scrollbar-thumb:hover {
+.boot-projects-content::-webkit-scrollbar-thumb:hover,
+.boot-experience-content::-webkit-scrollbar-thumb:hover {
   background: #a81f35;
 }
 
-.boot-projects-content:focus-visible {
+.boot-projects-content:focus-visible,
+.boot-experience-content:focus-visible {
   outline: 2px solid var(--focus-outline);
   outline-offset: -2px;
 }
@@ -705,6 +727,22 @@
 
 .boot-project-description {
   margin: 5px 0 0;
+  color: var(--intro-text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.boot-experience-label {
+  margin: 6px 0 0;
+  color: var(--tech-label-color);
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.025em;
+  line-height: 1.25;
+}
+
+.boot-experience-description {
+  margin: 6px 0 0;
   color: var(--intro-text);
   font-size: 16px;
   line-height: 1.5;
@@ -833,7 +871,20 @@
   max-height: none;
 }
 
+.boot-experience-window.boot-welcome-window--maximized {
+  max-height: none;
+}
+
 .boot-projects-window.boot-welcome-window--maximized .boot-projects-content {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  max-height: none;
+  overflow-y: scroll;
+  scrollbar-gutter: stable both-edges;
+}
+
+.boot-experience-window.boot-welcome-window--maximized .boot-experience-content {
   width: 100%;
   min-height: 0;
   flex: 1;
@@ -844,6 +895,16 @@
 
 @media (min-width: 640px) {
   .pixel-wallpaper > .welcome-window.boot-projects-window.boot-welcome-window--maximized {
+    width: calc(100vw / var(--welcome-scale));
+    height: calc(100svh / var(--welcome-scale) - 56px);
+    bottom: auto;
+    margin-left: 0;
+    zoom: var(--welcome-scale);
+  }
+}
+
+@media (min-width: 640px) {
+  .pixel-wallpaper > .welcome-window.boot-experience-window.boot-welcome-window--maximized {
     width: calc(100vw / var(--welcome-scale));
     height: calc(100svh / var(--welcome-scale) - 56px);
     bottom: auto;
@@ -1321,6 +1382,13 @@
     margin-left: 0;
   }
 
+  .pixel-wallpaper > .welcome-window.boot-experience-window {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    margin-left: 0;
+  }
+
   .boot-about-content {
     max-height: calc(100svh - 300px);
   }
@@ -1342,7 +1410,16 @@
     padding: 20px 16px 24px;
   }
 
+  .boot-experience-content__inner {
+    padding: 20px 16px 24px;
+  }
+
   .boot-projects-content .boot-about-title {
+    margin-bottom: 12px;
+    font-size: 34px;
+  }
+
+  .boot-experience-content .boot-about-title {
     margin-bottom: 12px;
     font-size: 34px;
   }
