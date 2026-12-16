@@ -1,6 +1,7 @@
 import {
   Fragment,
   startTransition,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -939,6 +940,7 @@ const windowControlPaths = {
 function WindowFrame({
   config,
   windowState,
+  position,
   isMinimizing,
   isOpening,
   isMaximized,
@@ -949,9 +951,111 @@ function WindowFrame({
   onMaximize,
   onClose,
   onBringToFront,
+  onPositionChange,
   onAnimationEnd,
   children,
 }) {
+  const dragRef = useRef(null)
+  const transformForPosition = (nextPosition) =>
+    nextPosition.x || nextPosition.y
+      ? `translate3d(${nextPosition.x}px, ${nextPosition.y}px, 0)`
+      : undefined
+
+  useEffect(
+    () => () => {
+      const drag = dragRef.current
+      if (drag?.frameId) window.cancelAnimationFrame(drag.frameId)
+      if (drag) document.documentElement.classList.remove('window-dragging')
+    },
+    [],
+  )
+
+  function getPositionAtPointer(drag, clientX, clientY) {
+    const deltaX = clientX - drag.startX
+    const deltaY = clientY - drag.startY
+    const left = Math.min(
+      drag.viewportWidth - 80,
+      Math.max(0, drag.frameLeft + deltaX),
+    )
+    const top = Math.min(
+      Math.max(0, drag.taskbarTop - drag.titlebarHeight),
+      Math.max(0, drag.titlebarTop + deltaY),
+    )
+
+    return {
+      x: drag.position.x + (left - drag.frameLeft) / drag.zoom,
+      y: drag.position.y + (top - drag.titlebarTop) / drag.zoom,
+    }
+  }
+
+  function handlePointerDown(event) {
+    if (
+      window.innerWidth < 640 ||
+      isMaximized ||
+      isOpening ||
+      !event.isPrimary ||
+      event.button !== 0 ||
+      event.target.closest('.welcome-chrome__controls')
+    ) {
+      return
+    }
+
+    const frame = event.currentTarget.closest('.welcome-window')
+    const taskbar = frame?.closest('.boot-screen')?.querySelector('.boot-taskbar')
+    if (!frame || !taskbar) return
+
+    const frameBounds = frame.getBoundingClientRect()
+    const titlebarBounds = event.currentTarget.getBoundingClientRect()
+    const zoom = Number.parseFloat(window.getComputedStyle(frame).zoom) || 1
+    const pointerId = event.pointerId
+
+    dragRef.current = {
+      pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      frameLeft: frameBounds.left,
+      titlebarTop: titlebarBounds.top,
+      titlebarHeight: titlebarBounds.height,
+      taskbarTop: taskbar.getBoundingClientRect().top,
+      viewportWidth: document.documentElement.clientWidth,
+      zoom,
+      position,
+      nextPosition: position,
+      frame,
+      chrome: event.currentTarget,
+      frameId: null,
+    }
+    document.documentElement.classList.add('window-dragging')
+    event.currentTarget.setPointerCapture(pointerId)
+    onBringToFront()
+  }
+
+  function handlePointerMove(event) {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+
+    drag.nextPosition = getPositionAtPointer(drag, event.clientX, event.clientY)
+    if (drag.frameId) return
+
+    drag.frameId = window.requestAnimationFrame(() => {
+      drag.frameId = null
+      drag.frame.style.transform = transformForPosition(drag.nextPosition) ?? ''
+    })
+  }
+
+  function finishPointerDrag(event) {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+
+    drag.nextPosition = getPositionAtPointer(drag, event.clientX, event.clientY)
+    dragRef.current = null
+    document.documentElement.classList.remove('window-dragging')
+    onPositionChange(drag.nextPosition)
+    if (drag.chrome.hasPointerCapture(drag.pointerId)) {
+      drag.chrome.releasePointerCapture(drag.pointerId)
+    }
+  }
+
   const { title, pixelIcon: PixelIcon, address } = config
   const accessibleTitle = title.replace(/\.exe$/, '')
   const controls = [
@@ -988,6 +1092,10 @@ function WindowFrame({
           ? String(minimizeTarget.scale)
           : undefined,
         '--window-stack-order': String(stackOrder),
+        transform:
+          isMaximized || window.innerWidth < 640
+            ? undefined
+            : transformForPosition(position),
       }}
       className={`welcome-window ${config.frameClassName} ${
         isMaximized ? 'boot-welcome-window--maximized' : ''
@@ -997,7 +1105,14 @@ function WindowFrame({
       onMouseDown={onBringToFront}
       onAnimationEnd={onAnimationEnd}
     >
-      <div className="welcome-chrome">
+      <div
+        className="welcome-chrome"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={finishPointerDrag}
+        onPointerCancel={finishPointerDrag}
+        onLostPointerCapture={finishPointerDrag}
+      >
         <div className="welcome-chrome__title">
           <span className="welcome-chrome__about-frame">
             <PixelIcon className="welcome-chrome__about-icon" />
@@ -1110,6 +1225,7 @@ function BootScreen({
   onCloseWindow,
   onToggleWindow,
   onBringWindowToFront,
+  onWindowPositionChange,
   taskbarTabRefs,
   startButtonRef,
   windowRefs,
@@ -1117,7 +1233,12 @@ function BootScreen({
   onWindowAnimationEnd,
 }) {
   const bootScreenRef = useRef(null)
+  const windowsRef = useRef(windows)
   const [selectedIcon, setSelectedIcon] = useState(null)
+
+  useLayoutEffect(() => {
+    windowsRef.current = windows
+  }, [windows])
 
   useLayoutEffect(() => {
     const bootScreen = bootScreenRef.current
@@ -1134,10 +1255,25 @@ function BootScreen({
       bootScreen.style.setProperty('--welcome-scale', String(scale))
       bootScreen.style.setProperty('--about-offset-x', `${56 / scale}px`)
       bootScreen.style.setProperty('--projects-offset-x', `${-28 / scale}px`)
+      WINDOW_CONFIGS.forEach(({ id }) => {
+        const frame = windowRefs.current[id]
+        if (!frame) return
+        const state = windowsRef.current[id]
+        frame.style.transform =
+          window.innerWidth < 640 || state.mode === 'maximized'
+            ? ''
+            : state.position.x || state.position.y
+              ? `translate3d(${state.position.x}px, ${state.position.y}px, 0)`
+              : ''
+      })
       const welcomeWindow = bootScreen.querySelector('.boot-welcome-window')
+      const welcomeState = windowsRef.current.welcome
       const welcomeTop =
-        welcomeWindow && !welcomeWindow.classList.contains('boot-pop-open')
-          ? welcomeWindow.getBoundingClientRect().top
+        welcomeWindow &&
+        !welcomeWindow.classList.contains('boot-pop-open') &&
+        welcomeState.mode !== 'maximized'
+          ? welcomeWindow.getBoundingClientRect().top -
+            welcomeState.position.y * scale
           : null
       const aboutTop =
         welcomeTop === null ? 92 * scale + 40 : welcomeTop + 40
@@ -1166,6 +1302,53 @@ function BootScreen({
           `${experienceTop / scale}px`,
         )
       }
+
+      window.requestAnimationFrame(() => {
+        if (window.innerWidth < 640) return
+        const taskbar = bootScreen.querySelector('.boot-taskbar')
+        if (!taskbar) return
+        const taskbarTop = taskbar.getBoundingClientRect().top
+        const viewportWidth = document.documentElement.clientWidth
+
+        WINDOW_CONFIGS.forEach(({ id }) => {
+          const frame = windowRefs.current[id]
+          const state = windowsRef.current[id]
+          const titlebar = frame?.querySelector('.welcome-chrome')
+          if (
+            !frame ||
+            !titlebar ||
+            state.status !== 'open' ||
+            state.mode === 'maximized' ||
+            openingWindowId === id
+          ) {
+            return
+          }
+
+          const frameBounds = frame.getBoundingClientRect()
+          const titlebarBounds = titlebar.getBoundingClientRect()
+          const zoom =
+            Number.parseFloat(window.getComputedStyle(frame).zoom) || 1
+          const left = Math.min(
+            viewportWidth - 80,
+            Math.max(0, frameBounds.left),
+          )
+          const top = Math.min(
+            Math.max(0, taskbarTop - titlebarBounds.height),
+            Math.max(0, titlebarBounds.top),
+          )
+          const nextPosition = {
+            x: state.position.x + (left - frameBounds.left) / zoom,
+            y: state.position.y + (top - titlebarBounds.top) / zoom,
+          }
+
+          if (
+            Math.abs(nextPosition.x - state.position.x) > 0.01 ||
+            Math.abs(nextPosition.y - state.position.y) > 0.01
+          ) {
+            onWindowPositionChange(id, nextPosition)
+          }
+        })
+      })
     }
 
     updateWelcomeScale()
@@ -1175,10 +1358,15 @@ function BootScreen({
     isStarted,
     openingWindowId,
     windows.about.status,
+    windows.about.mode,
     windows.experience.status,
+    windows.experience.mode,
     windows.projects.mode,
     windows.projects.status,
+    windows.welcome.mode,
     windows.welcome.status,
+    onWindowPositionChange,
+    windowRefs,
   ])
 
   return (
@@ -1210,6 +1398,7 @@ function BootScreen({
             key={id}
             config={config}
             windowState={state.status}
+            position={state.position}
             isMinimizing={isMinimizing}
             isOpening={openingWindowId === id}
             isMaximized={state.mode === 'maximized'}
@@ -1225,6 +1414,9 @@ function BootScreen({
             onMaximize={() => onMaximizeWindow(id)}
             onClose={() => onCloseWindow(id)}
             onBringToFront={() => onBringWindowToFront(id)}
+            onPositionChange={(position) =>
+              onWindowPositionChange(id, position)
+            }
             onAnimationEnd={(event) => onWindowAnimationEnd(id, event)}
           >
             <Content
@@ -1254,6 +1446,7 @@ function createInitialWindowStates() {
         status: id === 'welcome' ? 'open' : 'closed',
         mode: 'normal',
         stackOrder: index + 1,
+        position: { x: 0, y: 0 },
       },
     ]),
   )
@@ -1278,6 +1471,21 @@ function App() {
   const startButtonRef = useRef(null)
   const focusAfterTransitionRef = useRef(null)
   const nextStackOrderRef = useRef(WINDOW_CONFIGS.length + 1)
+  const updateWindowPosition = useCallback((id, position) => {
+    setWindows((current) => {
+      if (
+        current[id].position.x === position.x &&
+        current[id].position.y === position.y
+      ) {
+        return current
+      }
+
+      return {
+        ...current,
+        [id]: { ...current[id], position },
+      }
+    })
+  }, [])
 
   const frontWindowId = WINDOW_CONFIGS.reduce((frontId, { id }) => {
     if (windows[id].status !== 'open') return frontId
@@ -1535,6 +1743,7 @@ function App() {
           onCloseWindow={closeWindow}
           onToggleWindow={toggleTaskbarWindow}
           onBringWindowToFront={bringWindowToFront}
+          onWindowPositionChange={updateWindowPosition}
           taskbarTabRefs={taskbarTabRefs}
           startButtonRef={startButtonRef}
           windowRefs={windowRefs}

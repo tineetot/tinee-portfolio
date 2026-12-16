@@ -126,6 +126,8 @@ The display face gives headings and controls a compact, soft-pixel voice. Nunito
 
 The welcome name's visual letters respond individually to fine-pointer hover and keyboard focus with a slight in-place scale and signal-red color, using stepped transitions. The heading remains one accessible name. Buttons, chips, and compact labels use color-only feedback. Hover is never required to discover information, and reduced-motion settings remove movement and transitions.
 
+On desktop-width screens, windows can be dragged by their title bars with mouse, touch, or pen. Their positions persist when minimized or maximized, and are re-clamped on resize so the title bar remains visible above the taskbar.
+
 **The Cherry-Boop Rule.** In interactive view only, a left mouse click briefly pops a pixel-art cherry and four peach pixels at the click point. Cap the effect at five concurrent boops; never show it for touch, keyboard, reduced motion, or plain view.
 
 ## Layout
