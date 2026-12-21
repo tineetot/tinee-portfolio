@@ -2,6 +2,12 @@
 
 My personal portfolio, shown as a tiny retro desktop. Instead of a regular scrolling page, you open windows from desktop icons to learn about me, my projects and my experience.
 
+<p align="center">
+  <img src="assets/my-portfolio-poster.png" 
+       alt="baerigoodbite Android Application Showcase"
+       width="100%">
+</p>
+
 ## What it is
 
 I'm Tine, a 2nd-year BSIT student (Mobile and Web Applications) at National University MOA, and I'm teaching myself AI/ML engineering. I built this site to show my work in a way that feels like me: playful, but plain and easy to read.
